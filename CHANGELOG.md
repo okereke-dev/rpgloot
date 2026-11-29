@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0] — 2026-11-29
+
+### Changed
+- **Built for Paper 26.3 and Java 25** (was compiled against Paper 1.20.4 / Java 21). `api-version: '26.3'`.
+- Uses Paper 26's attribute names (`ARMOR`, `ATTACK_DAMAGE`, `MAX_HEALTH`… without `GENERIC_`) and `PotionEffectType.SLOWNESS`; these no longer rely on Paper's legacy-plugin remapping.
+- Build CI on pushes and pull requests to `master`, with the jar as an artifact.
+
 ## [0.14.4] — 2026-07-15
 
 ### Fixed

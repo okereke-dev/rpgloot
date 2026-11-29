@@ -85,10 +85,10 @@ public final class ItemRarityService {
             // modifier for the same attribute, it doesn't stack with it — so the modifier's
             // value must be the full vanilla+bonus total, not just the bonus increment, or
             // the item ends up far weaker than plain vanilla gear instead of stronger.
-            if (damageBonus > 0) meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, new AttributeModifier(
+            if (damageBonus > 0) meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(
                     modifierUuid("rpgloot_damage", mat),
                     "rpgloot_damage", VanillaStats.baseDamage(mat) * primaryMult, AttributeModifier.Operation.ADD_NUMBER));
-            if (speedBonus > 0) meta.addAttributeModifier(Attribute.GENERIC_ATTACK_SPEED, new AttributeModifier(
+            if (speedBonus > 0) meta.addAttributeModifier(Attribute.ATTACK_SPEED, new AttributeModifier(
                     modifierUuid("rpgloot_speed", mat),
                     "rpgloot_speed", VanillaStats.baseSpeed(mat) * speedMult, AttributeModifier.Operation.ADD_NUMBER));
         } else if (statsEnabled && type.isArmor()) {
@@ -96,7 +96,7 @@ public final class ItemRarityService {
             // weapon damage range — a helmet/boots' vanilla base (2.0) is so small that reusing
             // the weapon's 10-20% range made the improvement nearly invisible on the HUD.
             double defenseBonus = VanillaStats.baseArmor(mat) * (armorMult - 1.0);
-            if (defenseBonus > 0) meta.addAttributeModifier(Attribute.GENERIC_ARMOR, new AttributeModifier(
+            if (defenseBonus > 0) meta.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(
                     modifierUuid("rpgloot_armor", mat),
                     "rpgloot_armor", VanillaStats.baseArmor(mat) * armorMult, AttributeModifier.Operation.ADD_NUMBER));
         }
@@ -192,15 +192,15 @@ public final class ItemRarityService {
         if (type.isWeapon() && !isRanged(type)) {
             double damageBonus = VanillaStats.baseDamage(mat) * (primaryMult - 1.0);
             double speedBonus  = VanillaStats.baseSpeed(mat)  * (speedMult  - 1.0);
-            if (damageBonus > 0) meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, new AttributeModifier(
+            if (damageBonus > 0) meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(
                     modifierUuid("rpgloot_damage", mat),
                     "rpgloot_damage", VanillaStats.baseDamage(mat) * primaryMult, AttributeModifier.Operation.ADD_NUMBER));
-            if (speedBonus > 0) meta.addAttributeModifier(Attribute.GENERIC_ATTACK_SPEED, new AttributeModifier(
+            if (speedBonus > 0) meta.addAttributeModifier(Attribute.ATTACK_SPEED, new AttributeModifier(
                     modifierUuid("rpgloot_speed", mat),
                     "rpgloot_speed", VanillaStats.baseSpeed(mat) * speedMult, AttributeModifier.Operation.ADD_NUMBER));
         } else if (type.isArmor()) {
             double defenseBonus = VanillaStats.baseArmor(mat) * (armorMult - 1.0);
-            if (defenseBonus > 0) meta.addAttributeModifier(Attribute.GENERIC_ARMOR, new AttributeModifier(
+            if (defenseBonus > 0) meta.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(
                     modifierUuid("rpgloot_armor", mat),
                     "rpgloot_armor", VanillaStats.baseArmor(mat) * armorMult, AttributeModifier.Operation.ADD_NUMBER));
         }
@@ -253,13 +253,13 @@ public final class ItemRarityService {
     private void applyPassiveAttributes(ItemMeta meta, Material mat, List<RolledStat> stats) {
         for (RolledStat rolled : stats) {
             switch (rolled.stat()) {
-                case HEALTH_BOOST -> meta.addAttributeModifier(Attribute.GENERIC_MAX_HEALTH, new AttributeModifier(
+                case HEALTH_BOOST -> meta.addAttributeModifier(Attribute.MAX_HEALTH, new AttributeModifier(
                         modifierUuid("rpgloot_health", mat),
                         "rpgloot_health", rolled.value(), AttributeModifier.Operation.ADD_NUMBER));
-                case SPEED_BOOST -> meta.addAttributeModifier(Attribute.GENERIC_MOVEMENT_SPEED, new AttributeModifier(
+                case SPEED_BOOST -> meta.addAttributeModifier(Attribute.MOVEMENT_SPEED, new AttributeModifier(
                         modifierUuid("rpgloot_speed_armor", mat),
                         "rpgloot_speed_armor", 0.1 * (rolled.value() / 100.0), AttributeModifier.Operation.ADD_NUMBER));
-                case LUCK_BOOST -> meta.addAttributeModifier(Attribute.GENERIC_LUCK, new AttributeModifier(
+                case LUCK_BOOST -> meta.addAttributeModifier(Attribute.LUCK, new AttributeModifier(
                         modifierUuid("rpgloot_luck", mat),
                         "rpgloot_luck", rolled.value(), AttributeModifier.Operation.ADD_NUMBER));
                 default -> {}
