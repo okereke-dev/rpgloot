@@ -68,7 +68,7 @@ public final class CombatListener implements Listener {
                     double healAmount = event.getFinalDamage() * (lifestealPct / 100.0);
                     double newHealth = Math.min(
                             player.getHealth() + healAmount,
-                            player.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH).getValue());
+                            player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue());
                     player.setHealth(newHealth);
                     ParticleEffects.lifesteal(player);
                     DamageNumbers.show(plugin, player.getLocation().add(0, 2.2, 0), healAmount, DamageNumbers.Type.HEAL);
@@ -109,7 +109,7 @@ public final class CombatListener implements Listener {
 
                         public void run() {
                             if (!target.isValid() || target.isDead() || remaining-- <= 0) {
-                                target.removePotionEffect(PotionEffectType.SLOW);
+                                target.removePotionEffect(PotionEffectType.SLOWNESS);
                                 activeBleeds.remove(target.getUniqueId());
                                 cancel();
                                 return;
@@ -128,7 +128,7 @@ public final class CombatListener implements Listener {
 
                             // Reapply Slowness I so it stays active exactly as long as the bleed
                             target.addPotionEffect(new PotionEffect(
-                                    PotionEffectType.SLOW, 25, 0, true, false, false));
+                                    PotionEffectType.SLOWNESS, 25, 0, true, false, false));
 
                             ParticleEffects.bleedTick(target);
                             DamageNumbers.show(plugin,

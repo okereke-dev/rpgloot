@@ -161,7 +161,7 @@ public final class SetTracker {
     private void applyPassiveModifiers(Player player, ActiveSet set) {
         switch (set.bonus().getBonusStat()) {
             case SPEED_BOOST -> {
-                var attr = player.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED);
+                var attr = player.getAttribute(Attribute.MOVEMENT_SPEED);
                 if (attr != null) {
                     double modifier = 0.1 * (set.value() / 100.0);
                     attr.addModifier(new AttributeModifier(
@@ -169,7 +169,7 @@ public final class SetTracker {
                 }
             }
             case LUCK_BOOST -> {
-                var attr = player.getAttribute(Attribute.GENERIC_LUCK);
+                var attr = player.getAttribute(Attribute.LUCK);
                 if (attr != null) {
                     attr.addModifier(new AttributeModifier(
                             SET_LUCK_UUID, "rpgloot:set_luck", set.value(), AttributeModifier.Operation.ADD_NUMBER));
@@ -180,8 +180,8 @@ public final class SetTracker {
     }
 
     private void removePassiveModifiers(Player player) {
-        removeByUuid(player, Attribute.GENERIC_MOVEMENT_SPEED, SET_SPEED_UUID);
-        removeByUuid(player, Attribute.GENERIC_LUCK, SET_LUCK_UUID);
+        removeByUuid(player, Attribute.MOVEMENT_SPEED, SET_SPEED_UUID);
+        removeByUuid(player, Attribute.LUCK, SET_LUCK_UUID);
     }
 
     private void removeByUuid(Player player, Attribute attribute, UUID uuid) {
