@@ -14,6 +14,9 @@ drop-weights:
   armor: 15
   tool: 15
 
+# Log each successful custom-item drop while diagnosing custom-drops.yml.
+custom-drops-debug: false
+
 # How bonus stats are displayed in item lore
 # Options: percentage | absolute | mixed
 stat-display: percentage

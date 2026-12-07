@@ -14,6 +14,7 @@ public class RPGLootPlugin extends JavaPlugin {
     private VillagerTradeListener villagerTradeListener;
     private SetListener setListener;
     private ChestLootDebug chestLootDebug;
+    private CustomDropService customDropService;
     private boolean worldGuardActive;
 
     @Override
@@ -55,6 +56,8 @@ public class RPGLootPlugin extends JavaPlugin {
         setTracker    = new SetTracker(playerStats);
 
         lootListener          = new LootListener(this, rarityService, playerStats);
+        customDropService     = new CustomDropService(this);
+        customDropService.reload();
         structureLootListener = new StructureLootListener(this, rarityService);
         ToolCrafting toolCrafting = new ToolCrafting(this, rarityService);
         craftListener         = new CraftListener(this, toolCrafting, rarityService);
@@ -106,6 +109,7 @@ public class RPGLootPlugin extends JavaPlugin {
         balanceConfig.reload(getConfig());
         rarityService.clearStatCache();
         lootListener.reload();
+        customDropService.reload();
         structureLootListener.reload();
         craftListener.reload();
         villagerTradeListener.reload();
@@ -115,4 +119,9 @@ public class RPGLootPlugin extends JavaPlugin {
     public SetTracker getSetTracker()           { return setTracker; }
     public PlayerStats getPlayerStats()         { return playerStats; }
     public ChestLootDebug getChestLootDebug()   { return chestLootDebug; }
+    CustomDropService getCustomDropService()    { return customDropService; }
+
+    public void registerCustomItemProvider(CustomItemProvider provider) {
+        if (customDropService != null) customDropService.registerProvider(provider);
+    }
 }

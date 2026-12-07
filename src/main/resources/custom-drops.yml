@@ -1,0 +1,3 @@
+# Optional external-item drops. Definitions are inactive until configured here.
+# See docs/custom-drops.md for all supported keys and an opt-in example.
+drops: {}

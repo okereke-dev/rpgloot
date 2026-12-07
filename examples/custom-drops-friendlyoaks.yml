@@ -1,0 +1,83 @@
+# Optional Friendly Oaks CraftEngine Travel Scroll drop table.
+# Copy these definitions into plugins/RPGLoot/custom-drops.yml to enable them.
+drops:
+  blank-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:blank_scroll
+    rarity: COMMON
+    chance: 3.00
+    min-quantity: 1
+    max-quantity: 1
+    entities: [ZOMBIE, SKELETON, SPIDER]
+
+  oak-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:oak_scroll
+    rarity: COMMON
+    chance: 1.50
+    min-quantity: 1
+    max-quantity: 1
+    entities: [ZOMBIE, SKELETON]
+
+  home-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:home_scroll
+    rarity: COMMON
+    chance: 1.50
+    min-quantity: 1
+    max-quantity: 1
+    entities: [ZOMBIE, SPIDER]
+
+  settlement-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:settlement_scroll
+    rarity: UNCOMMON
+    chance: 1.00
+    min-quantity: 1
+    max-quantity: 1
+    entities: [PILLAGER, VINDICATOR]
+
+  companion-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:companion_scroll
+    rarity: UNCOMMON
+    chance: 1.00
+    min-quantity: 1
+    max-quantity: 1
+    entities: [ZOMBIE, PILLAGER]
+
+  wayfarer-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:wayfarer_scroll
+    rarity: RARE
+    chance: 0.75
+    min-quantity: 1
+    max-quantity: 1
+    entities: [WITCH, DROWNED]
+
+  recall-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:recall_scroll
+    rarity: HERO
+    chance: 0.50
+    min-quantity: 1
+    max-quantity: 1
+    entities: [ENDERMAN, EVOKER]
+
+  recovery-scroll:
+    enabled: true
+    provider: craftengine
+    item: friendlyoaks:recovery_scroll
+    rarity: LEGENDARY
+    chance: 10.00
+    min-quantity: 1
+    max-quantity: 1
+    entities: [WARDEN, WITHER, ENDER_DRAGON]
+    allow-bosses: true

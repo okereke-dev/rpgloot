@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Configurable, opt-in external custom item drops with an optional CraftEngine provider, per-entity indexing, safe reload validation, and admin diagnostics. See `docs/custom-drops.md` and the Friendly Oaks example table.
+
 ## [0.15.0] — 2026-11-29
 
 ### Changed

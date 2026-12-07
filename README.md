@@ -15,6 +15,8 @@ A Paper 26.3 plugin that adds an RPG rarity system to weapons. Hostile mobs drop
 
 → **[Wiki](../../wiki)**
 
+→ [External custom item drops](docs/custom-drops.md)
+
 ## SpigotMC
 
 → **[spigotmc.org/resources/rpgloot.136622](https://www.spigotmc.org/resources/rpgloot.136622/)**
