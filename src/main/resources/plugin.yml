@@ -4,12 +4,12 @@ main: com.okereke.rpgloot.RPGLootPlugin
 api-version: '26.3'
 author: Okereke
 description: RPG rarity system for weapons, armor and tools with randomized mob drops (Common to Legendary)
-softdepend: [PlaceholderAPI, WorldGuard]
+softdepend: [PlaceholderAPI, WorldGuard, CraftEngine]
 
 commands:
   rpgloot:
     description: RPGLoot admin commands
-    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|reload|debug>
+    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|reload|debug|customdrops>
     permission: rpgloot.command.stats
 
 permissions:
@@ -39,6 +39,7 @@ permissions:
       rpgloot.command.leaderboard: true
       rpgloot.command.reload: true
       rpgloot.command.debug: true
+      rpgloot.command.customdrops: true
 
   # ── Commands ──────────────────────────────────────────────────────────
 
@@ -84,6 +85,10 @@ permissions:
 
   rpgloot.command.debug:
     description: Use /rpgloot debug to mark virgin loot chests and scan nearby
+    default: op
+
+  rpgloot.command.customdrops:
+    description: Inspect configured external custom item drops
     default: op
 
   # ── Features ─────────────────────────────────────────────────────────

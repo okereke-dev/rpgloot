@@ -439,6 +439,66 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Component.text("RPGLoot config reloaded.", NamedTextColor.GREEN));
             }
 
+            case "customdrops" -> {
+                if (!sender.hasPermission("rpgloot.command.customdrops")) { noPermission(sender); return true; }
+                CustomDropService customDrops = ((RPGLootPlugin) plugin).getCustomDropService();
+                if (customDrops == null) {
+                    sender.sendMessage(err("Custom drops are not available."));
+                    return true;
+                }
+                String action = args.length > 1 ? args[1].toLowerCase() : "list";
+                if (action.equals("validate")) {
+                    boolean loaded = customDrops.reload();
+                    sender.sendMessage(Component.text(loaded
+                            ? "Custom drop definitions validated and reloaded."
+                            : "Custom drop reload failed; previous definitions remain active.",
+                            loaded ? NamedTextColor.GREEN : NamedTextColor.RED));
+                    return true;
+                }
+                if (action.equals("simulate") && args.length > 2) {
+                    double chance = customDrops.chanceFor(args[2]);
+                    if (chance < 0) {
+                        sender.sendMessage(err("Unknown or disabled custom drop: " + args[2]));
+                    } else {
+                        sender.sendMessage(Component.text("Simulation for " + args[2] + " (" + chance
+                                + "%): " + (customDrops.simulate(args[2]) ? "success" : "no drop"),
+                                NamedTextColor.YELLOW));
+                    }
+                    return true;
+                }
+                sender.sendMessage(Component.text("─── Custom Item Providers ───", NamedTextColor.GOLD));
+                customDrops.providerStatuses().forEach((id, available) ->
+                        sender.sendMessage(Component.text("  " + id + ": "
+                                + (available ? "available" : "unavailable"),
+                                available ? NamedTextColor.GREEN : NamedTextColor.RED)));
+                if (action.equals("entity") && args.length > 2) {
+                    try {
+                        org.bukkit.entity.EntityType type =
+                                org.bukkit.entity.EntityType.valueOf(args[2].toUpperCase());
+                        sender.sendMessage(Component.text("Eligible definitions for " + type + ":", NamedTextColor.GOLD));
+                        customDrops.forEntity(type).forEach(definition ->
+                                sender.sendMessage(Component.text("  " + definition.id() + " → "
+                                        + definition.provider() + ":" + definition.itemId()
+                                        + " (" + definition.chance() + "%)", NamedTextColor.GRAY)));
+                    } catch (IllegalArgumentException e) {
+                        sender.sendMessage(err("Unknown entity type: " + args[2]));
+                    }
+                    return true;
+                }
+                sender.sendMessage(Component.text("─── Custom Drop Definitions ───", NamedTextColor.GOLD));
+                if (customDrops.definitions().isEmpty()) {
+                    sender.sendMessage(Component.text("  No valid definitions loaded.", NamedTextColor.GRAY));
+                }
+                customDrops.definitions().forEach(definition ->
+                        sender.sendMessage(Component.text("  " + definition.id() + ": "
+                                + definition.provider() + ":" + definition.itemId() + " — "
+                                + definition.rarity() + ", " + definition.chance() + "% "
+                                + (definition.enabled() ? "enabled" : "disabled"),
+                                NamedTextColor.GRAY)));
+                sender.sendMessage(Component.text("Use /rpgloot reload to reload custom-drops.yml.",
+                        NamedTextColor.DARK_GRAY));
+            }
+
             // /rpgloot debug chests | /rpgloot debug scan [radius]
             case "debug" -> {
                 if (!sender.hasPermission("rpgloot.command.debug")) { noPermission(sender); return true; }
@@ -524,6 +584,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("rpgloot.command.leaderboard")) subs.add("leaderboard");
             if (sender.hasPermission("rpgloot.command.reload")) subs.add("reload");
             if (sender.hasPermission("rpgloot.command.debug"))  subs.add("debug");
+            if (sender.hasPermission("rpgloot.command.customdrops")) subs.add("customdrops");
             return filter(subs, args[0]);
         }
 
@@ -533,6 +594,18 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (args.length == 2) return filter(List.of("chests", "scan", "on", "off"), args[1]);
             if (args.length == 3 && args[1].equalsIgnoreCase("scan")) {
                 return filter(List.of("16", "32", "48", "64"), args[2]);
+            }
+        }
+
+        if (sub.equals("customdrops")) {
+            CustomDropService customDrops = ((RPGLootPlugin) plugin).getCustomDropService();
+            if (args.length == 2) return filter(List.of("validate", "entity", "simulate"), args[1]);
+            if (args.length == 3 && args[1].equalsIgnoreCase("entity")) {
+                return filter(Arrays.stream(org.bukkit.entity.EntityType.values())
+                        .map(type -> type.name().toLowerCase()).toList(), args[2]);
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("simulate") && customDrops != null) {
+                return filter(customDrops.definitions().stream().map(CustomDropDefinition::id).toList(), args[2]);
             }
         }
 
@@ -610,6 +683,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             helpLine(sender, "/rpgloot leaderboard [legendaries|sets]", "View the server leaderboard");
         if (sender.hasPermission("rpgloot.command.reload"))
             helpLine(sender, "/rpgloot reload", "Reload config.yml");
+        if (sender.hasPermission("rpgloot.command.customdrops"))
+            helpLine(sender, "/rpgloot customdrops [validate|entity <type>|simulate <id>]", "Inspect custom item drops");
         if (sender.hasPermission("rpgloot.command.debug"))
             helpLine(sender, "/rpgloot debug chests|scan [r]", "Mark virgin loot chests / scan nearby");
     }

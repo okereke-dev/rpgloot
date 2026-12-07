@@ -50,6 +50,7 @@ public final class LootListener implements Listener {
     @EventHandler
     public void onEntityDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();
+        plugin.getCustomDropService().process(event);
 
         if (isBoss(entity)) {
             handleBossDrop(event, entity);
