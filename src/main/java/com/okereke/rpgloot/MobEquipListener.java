@@ -44,7 +44,7 @@ public final class MobEquipListener implements Listener {
         if (equipment == null) return;
 
         int tier = lootListener.getMobTier(entity);
-        Rarity rarity = lootListener.rollRarity(entity);
+        Rarity rarity = lootListener.rollRarity(entity, event.getSpawnReason());
         ItemStack item = lootListener.rollDropItem(entity, tier, rarity);
         equip(equipment, item);
     }

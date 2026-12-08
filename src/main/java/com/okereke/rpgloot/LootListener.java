@@ -4,6 +4,7 @@ import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -65,7 +66,7 @@ public final class LootListener implements Listener {
         if (random.nextDouble() > dropChance) return;
 
         int tier = getMobTier(entity);
-        Rarity rarity = rollRarity(entity);
+        Rarity rarity = rollRarity(entity, entity.getEntitySpawnReason());
         ItemStack item = rollDropItem(entity, tier, rarity);
         event.getDrops().add(item);
         announcer.announce(killer, item, rarity);
@@ -112,19 +113,23 @@ public final class LootListener implements Listener {
         return item;
     }
 
-    /** Rolls rarity, raising the floor if RPGMood scaled this mob and its level meets a configured threshold. Package-private: reused by MobEquipListener. */
-    Rarity rollRarity(LivingEntity entity) {
+    /** Shared by death drops and spawn equipment. Spawner ceilings take precedence over RPGMood floors. */
+    Rarity rollRarity(LivingEntity entity, SpawnReason spawnReason) {
+        boolean fromSpawner = spawnReason == SpawnReason.SPAWNER || spawnReason == SpawnReason.TRIAL_SPAWNER;
+        Rarity max = fromSpawner ? Rarity.UNCOMMON : Rarity.LEGENDARY;
         if (!plugin.getConfig().getBoolean("rpgmood-integration.enabled", true)) {
-            return roller.roll();
+            return roller.rollWithMax(max);
         }
 
         Integer mobLevel = RPGMoodIntegration.getMobLevel(entity);
         if (mobLevel == null || mobLevel <= 0) {
-            return roller.roll();
+            return roller.rollWithMax(max);
         }
 
         Rarity floor = RPGMoodIntegration.getRarityFloor(mobLevel, plugin.getConfig().getConfigurationSection("rpgmood-integration.level-thresholds"));
-        return floor == null ? roller.roll() : roller.rollWithMin(floor);
+        if (floor == null) return roller.rollWithMax(max);
+        if (!fromSpawner) return roller.rollWithMin(floor);
+        return floor.compareTo(max) >= 0 ? max : roller.rollWithRange(floor, max);
     }
 
     // ── Tier detection ────────────────────────────────────────────────────
