@@ -28,6 +28,7 @@ broadcast:
   # Minimum rarity that triggers an announcement: COMMON | UNCOMMON | RARE | HERO | LEGENDARY
   min-rarity: HERO
   sound: true
+  # Visual particles only.
   firework: true
 
 # Drop chance per rarity (%) — must add up to 100
