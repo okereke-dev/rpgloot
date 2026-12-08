@@ -1,6 +1,8 @@
 package com.okereke.rpgloot;
 
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -82,15 +84,33 @@ public final class VanillaStats {
 
     private VanillaStats() {}
 
+    static boolean usesNativeEquipmentStats(Material material) {
+        return switch (material) {
+            case WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR,
+                    COPPER_SWORD, COPPER_AXE, COPPER_HELMET, COPPER_CHESTPLATE, COPPER_LEGGINGS, COPPER_BOOTS -> true;
+            default -> false;
+        };
+    }
+
+    private static double nativeModifierAmount(Material material, Attribute attribute) {
+        return material.getDefaultAttributeModifiers().get(attribute).stream()
+                .filter(modifier -> modifier.getOperation() == AttributeModifier.Operation.ADD_NUMBER)
+                .mapToDouble(AttributeModifier::getAmount)
+                .sum();
+    }
+
     public static double baseDamage(Material material) {
+        if (usesNativeEquipmentStats(material)) return nativeModifierAmount(material, Attribute.ATTACK_DAMAGE);
         return BASE_DAMAGE.getOrDefault(material, 1.0);
     }
 
     public static double baseSpeed(Material material) {
+        if (usesNativeEquipmentStats(material)) return 4.0 + nativeModifierAmount(material, Attribute.ATTACK_SPEED);
         return BASE_SPEED.getOrDefault(material, 2.4);
     }
 
     public static double baseArmor(Material material) {
+        if (usesNativeEquipmentStats(material)) return nativeModifierAmount(material, Attribute.ARMOR);
         return BASE_ARMOR.getOrDefault(material, 1.0);
     }
 }

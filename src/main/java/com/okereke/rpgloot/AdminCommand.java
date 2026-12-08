@@ -30,6 +30,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         TYPE_MAP.put("sword",       WeaponType.SWORD);
         TYPE_MAP.put("axe",         WeaponType.AXE);
         TYPE_MAP.put("axe_tool",    WeaponType.AXE_TOOL);
+        TYPE_MAP.put("spear",       WeaponType.SPEAR);
         TYPE_MAP.put("trident",     WeaponType.TRIDENT);
         TYPE_MAP.put("mace",        WeaponType.MACE);
         TYPE_MAP.put("bow",         WeaponType.BOW);

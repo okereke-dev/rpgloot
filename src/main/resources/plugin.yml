@@ -1,5 +1,5 @@
 name: RPGLoot
-version: '0.15.1'
+version: '0.15.2'
 main: com.okereke.rpgloot.RPGLootPlugin
 api-version: '26.3'
 author: Okereke
