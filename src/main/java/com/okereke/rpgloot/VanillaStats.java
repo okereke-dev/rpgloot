@@ -100,7 +100,8 @@ public final class VanillaStats {
     }
 
     public static double baseDamage(Material material) {
-        if (usesNativeEquipmentStats(material)) return nativeModifierAmount(material, Attribute.ATTACK_DAMAGE);
+        // Player base damage is 1 even when the native spear modifier is zero.
+        if (usesNativeEquipmentStats(material)) return 1.0 + nativeModifierAmount(material, Attribute.ATTACK_DAMAGE);
         return BASE_DAMAGE.getOrDefault(material, 1.0);
     }
 
