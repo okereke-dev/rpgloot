@@ -4,11 +4,15 @@ import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Handles all item drops from mobs and bosses.
@@ -28,12 +32,18 @@ import java.util.Random;
  */
 public final class LootListener implements Listener {
 
+    private static final Set<String> DEFAULT_EXCLUDED_MOBS = Set.of("SILVERFISH", "ENDERMITE");
+    private static final Set<String> DEFAULT_EXCLUDED_SPAWN_REASONS = Set.of(
+            "POTION_EFFECT", "SILVERFISH_BLOCK", "SLIME_SPLIT", "SPAWNER_EGG", "BREEDING");
+
     private final RPGLootPlugin plugin;
     private final ItemRarityService rarityService;
     private final RarityRoller roller;
     private final DropAnnouncer announcer;
     private final PlayerStats playerStats;
     private final Random random = new Random();
+    private Set<String> excludedMobs;
+    private Set<String> excludedSpawnReasons;
 
     public LootListener(RPGLootPlugin plugin, ItemRarityService rarityService, PlayerStats playerStats) {
         this.plugin = plugin;
@@ -41,10 +51,35 @@ public final class LootListener implements Listener {
         this.roller = new RarityRoller(plugin.getConfig(), plugin.getLogger());
         this.announcer = new DropAnnouncer(plugin);
         this.playerStats = playerStats;
+        loadExclusions();
     }
 
     public void reload() {
         roller.reload(plugin.getConfig());
+        loadExclusions();
+    }
+
+    private void loadExclusions() {
+        excludedMobs = loadUpperSet("excluded-mobs", DEFAULT_EXCLUDED_MOBS);
+        excludedSpawnReasons = loadUpperSet("excluded-spawn-reasons", DEFAULT_EXCLUDED_SPAWN_REASONS);
+    }
+
+    private Set<String> loadUpperSet(String path, Set<String> defaults) {
+        if (!plugin.getConfig().contains(path)) return defaults;
+        return plugin.getConfig().getStringList(path).stream()
+                .filter(s -> s != null && !s.isBlank())
+                .map(s -> s.trim().toUpperCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    boolean isLootBlocked(EntityType type, SpawnReason reason) {
+        return isLootBlocked(type, reason, excludedMobs, excludedSpawnReasons);
+    }
+
+    static boolean isLootBlocked(EntityType type, SpawnReason reason,
+                                 Set<String> blockedMobs, Set<String> blockedReasons) {
+        if (type != null && blockedMobs.contains(type.name())) return true;
+        return reason != null && blockedReasons.contains(reason.name());
     }
 
     @EventHandler
@@ -57,6 +92,7 @@ public final class LootListener implements Listener {
         }
 
         if (!(entity instanceof Monster)) return;
+        if (isLootBlocked(entity.getType(), entity.getEntitySpawnReason())) return;
         if (!(entity.getKiller() instanceof Player killer)) return;
         if (!killer.hasPermission("rpgloot.drops")) return;
         if (!plugin.isDropsAllowed(entity.getLocation())) return;
@@ -65,7 +101,7 @@ public final class LootListener implements Listener {
         if (random.nextDouble() > dropChance) return;
 
         int tier = getMobTier(entity);
-        Rarity rarity = rollRarity(entity);
+        Rarity rarity = rollRarity(entity, entity.getEntitySpawnReason());
         ItemStack item = rollDropItem(entity, tier, rarity);
         event.getDrops().add(item);
         announcer.announce(killer, item, rarity);
@@ -112,19 +148,23 @@ public final class LootListener implements Listener {
         return item;
     }
 
-    /** Rolls rarity, raising the floor if RPGMood scaled this mob and its level meets a configured threshold. Package-private: reused by MobEquipListener. */
-    Rarity rollRarity(LivingEntity entity) {
+    /** Shared by death drops and spawn equipment. Spawner ceilings take precedence over RPGMood floors. */
+    Rarity rollRarity(LivingEntity entity, SpawnReason spawnReason) {
+        boolean fromSpawner = spawnReason == SpawnReason.SPAWNER || spawnReason == SpawnReason.TRIAL_SPAWNER;
+        Rarity max = fromSpawner ? Rarity.UNCOMMON : Rarity.LEGENDARY;
         if (!plugin.getConfig().getBoolean("rpgmood-integration.enabled", true)) {
-            return roller.roll();
+            return roller.rollWithMax(max);
         }
 
         Integer mobLevel = RPGMoodIntegration.getMobLevel(entity);
         if (mobLevel == null || mobLevel <= 0) {
-            return roller.roll();
+            return roller.rollWithMax(max);
         }
 
         Rarity floor = RPGMoodIntegration.getRarityFloor(mobLevel, plugin.getConfig().getConfigurationSection("rpgmood-integration.level-thresholds"));
-        return floor == null ? roller.roll() : roller.rollWithMin(floor);
+        if (floor == null) return roller.rollWithMax(max);
+        if (!fromSpawner) return roller.rollWithMin(floor);
+        return floor.compareTo(max) >= 0 ? max : roller.rollWithRange(floor, max);
     }
 
     // ── Tier detection ────────────────────────────────────────────────────

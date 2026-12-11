@@ -10,14 +10,20 @@ public enum WeaponType {
 
     // ── Weapons ───────────────────────────────────────────────────────────
     SWORD(
-            EnumSet.of(Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD,
+            EnumSet.of(Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
                     Material.GOLDEN_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD),
             EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING),
             Category.WEAPON
     ),
     AXE(
-            EnumSet.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE,
+            EnumSet.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE,
                     Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE),
+            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING),
+            Category.WEAPON
+    ),
+    SPEAR(
+            EnumSet.of(Material.WOODEN_SPEAR, Material.STONE_SPEAR, Material.COPPER_SPEAR,
+                    Material.IRON_SPEAR, Material.GOLDEN_SPEAR, Material.DIAMOND_SPEAR, Material.NETHERITE_SPEAR),
             EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING),
             Category.WEAPON
     ),
@@ -44,25 +50,25 @@ public enum WeaponType {
 
     // ── Armor ─────────────────────────────────────────────────────────────
     HELMET(
-            EnumSet.of(Material.LEATHER_HELMET, Material.CHAINMAIL_HELMET, Material.IRON_HELMET,
+            EnumSet.of(Material.LEATHER_HELMET, Material.CHAINMAIL_HELMET, Material.COPPER_HELMET, Material.IRON_HELMET,
                     Material.GOLDEN_HELMET, Material.DIAMOND_HELMET, Material.NETHERITE_HELMET),
             EnumSet.of(BonusStat.THORNS_CHANCE, BonusStat.NIGHT_VISION_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE),
             Category.ARMOR
     ),
     CHESTPLATE(
-            EnumSet.of(Material.LEATHER_CHESTPLATE, Material.CHAINMAIL_CHESTPLATE, Material.IRON_CHESTPLATE,
+            EnumSet.of(Material.LEATHER_CHESTPLATE, Material.CHAINMAIL_CHESTPLATE, Material.COPPER_CHESTPLATE, Material.IRON_CHESTPLATE,
                     Material.GOLDEN_CHESTPLATE, Material.DIAMOND_CHESTPLATE, Material.NETHERITE_CHESTPLATE),
             EnumSet.of(BonusStat.DAMAGE_REDUCTION, BonusStat.THORNS_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE),
             Category.ARMOR
     ),
     LEGGINGS(
-            EnumSet.of(Material.LEATHER_LEGGINGS, Material.CHAINMAIL_LEGGINGS, Material.IRON_LEGGINGS,
+            EnumSet.of(Material.LEATHER_LEGGINGS, Material.CHAINMAIL_LEGGINGS, Material.COPPER_LEGGINGS, Material.IRON_LEGGINGS,
                     Material.GOLDEN_LEGGINGS, Material.DIAMOND_LEGGINGS, Material.NETHERITE_LEGGINGS),
             EnumSet.of(BonusStat.SPEED_BOOST, BonusStat.DODGE_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DAMAGE_REDUCTION),
             Category.ARMOR
     ),
     BOOTS(
-            EnumSet.of(Material.LEATHER_BOOTS, Material.CHAINMAIL_BOOTS, Material.IRON_BOOTS,
+            EnumSet.of(Material.LEATHER_BOOTS, Material.CHAINMAIL_BOOTS, Material.COPPER_BOOTS, Material.IRON_BOOTS,
                     Material.GOLDEN_BOOTS, Material.DIAMOND_BOOTS, Material.NETHERITE_BOOTS),
             EnumSet.of(BonusStat.FALL_REDUCTION, BonusStat.SPEED_BOOST, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE),
             Category.ARMOR
@@ -70,7 +76,7 @@ public enum WeaponType {
 
     // ── Tools ─────────────────────────────────────────────────────────────
     AXE_TOOL(
-            EnumSet.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE,
+            EnumSet.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE,
                     Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE),
             EnumSet.of(BonusStat.FORTUNE_BOOST, BonusStat.XP_BOOST, BonusStat.AUTO_SMELT_CHANCE),
             Category.TOOL

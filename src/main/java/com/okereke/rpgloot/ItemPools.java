@@ -25,10 +25,12 @@ public final class ItemPools {
     public static final List<Material> WEAPONS;
     static {
         List<Material> list = new ArrayList<>(Arrays.asList(
-                Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD,
+                Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
                 Material.GOLDEN_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD,
-                Material.WOODEN_AXE,   Material.STONE_AXE,   Material.IRON_AXE,
+                Material.WOODEN_AXE,   Material.STONE_AXE, Material.COPPER_AXE,   Material.IRON_AXE,
                 Material.GOLDEN_AXE,   Material.DIAMOND_AXE,  Material.NETHERITE_AXE,
+                Material.WOODEN_SPEAR, Material.STONE_SPEAR, Material.COPPER_SPEAR,
+                Material.IRON_SPEAR, Material.GOLDEN_SPEAR, Material.DIAMOND_SPEAR, Material.NETHERITE_SPEAR,
                 Material.TRIDENT, Material.BOW, Material.CROSSBOW));
         Material mace = Material.getMaterial("MACE");
         if (mace != null) list.add(mace);
@@ -38,6 +40,7 @@ public final class ItemPools {
     public static final List<Material> ARMOR = List.of(
             Material.LEATHER_HELMET,    Material.LEATHER_CHESTPLATE,    Material.LEATHER_LEGGINGS,    Material.LEATHER_BOOTS,
             Material.CHAINMAIL_HELMET,  Material.CHAINMAIL_CHESTPLATE,  Material.CHAINMAIL_LEGGINGS,  Material.CHAINMAIL_BOOTS,
+            Material.COPPER_HELMET,     Material.COPPER_CHESTPLATE,     Material.COPPER_LEGGINGS,     Material.COPPER_BOOTS,
             Material.IRON_HELMET,       Material.IRON_CHESTPLATE,       Material.IRON_LEGGINGS,       Material.IRON_BOOTS,
             Material.GOLDEN_HELMET,     Material.GOLDEN_CHESTPLATE,     Material.GOLDEN_LEGGINGS,     Material.GOLDEN_BOOTS,
             Material.DIAMOND_HELMET,    Material.DIAMOND_CHESTPLATE,    Material.DIAMOND_LEGGINGS,    Material.DIAMOND_BOOTS,
@@ -83,24 +86,28 @@ public final class ItemPools {
 
     /** T1 ceiling: Iron. No gold/diamond/netherite. Mace excluded (end-game item). */
     public static final List<Material> WEAPONS_T1 = List.of(
-            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD,
-            Material.WOODEN_AXE,   Material.STONE_AXE,   Material.IRON_AXE,
+            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
+            Material.WOODEN_AXE,   Material.STONE_AXE, Material.COPPER_AXE,   Material.IRON_AXE,
+            Material.WOODEN_SPEAR, Material.STONE_SPEAR, Material.COPPER_SPEAR, Material.IRON_SPEAR,
             Material.BOW, Material.CROSSBOW, Material.TRIDENT);
 
     /** T2 ceiling: Golden. Structure-hostile mobs. */
     public static final List<Material> WEAPONS_T2 = List.of(
-            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD, Material.GOLDEN_SWORD,
-            Material.WOODEN_AXE,   Material.STONE_AXE,   Material.IRON_AXE,   Material.GOLDEN_AXE,
+            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD, Material.GOLDEN_SWORD,
+            Material.WOODEN_AXE,   Material.STONE_AXE, Material.COPPER_AXE,   Material.IRON_AXE,   Material.GOLDEN_AXE,
+            Material.WOODEN_SPEAR, Material.STONE_SPEAR, Material.COPPER_SPEAR, Material.IRON_SPEAR, Material.GOLDEN_SPEAR,
             Material.BOW, Material.CROSSBOW, Material.TRIDENT);
 
     /** T3 ceiling: Diamond. Nether mobs. Mace added here (when available). */
     public static final List<Material> WEAPONS_T3;
     static {
         List<Material> list = new ArrayList<>(Arrays.asList(
-                Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD,
+                Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
                 Material.GOLDEN_SWORD, Material.DIAMOND_SWORD,
-                Material.WOODEN_AXE,   Material.STONE_AXE,   Material.IRON_AXE,
+                Material.WOODEN_AXE,   Material.STONE_AXE, Material.COPPER_AXE,   Material.IRON_AXE,
                 Material.GOLDEN_AXE,   Material.DIAMOND_AXE,
+                Material.WOODEN_SPEAR, Material.STONE_SPEAR, Material.COPPER_SPEAR,
+                Material.IRON_SPEAR, Material.GOLDEN_SPEAR, Material.DIAMOND_SPEAR,
                 Material.BOW, Material.CROSSBOW, Material.TRIDENT));
         Material mace = Material.getMaterial("MACE");
         if (mace != null) list.add(mace);
@@ -115,12 +122,14 @@ public final class ItemPools {
     public static final List<Material> ARMOR_T1 = List.of(
             Material.LEATHER_HELMET,   Material.LEATHER_CHESTPLATE,   Material.LEATHER_LEGGINGS,   Material.LEATHER_BOOTS,
             Material.CHAINMAIL_HELMET, Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_LEGGINGS, Material.CHAINMAIL_BOOTS,
+            Material.COPPER_HELMET,     Material.COPPER_CHESTPLATE,     Material.COPPER_LEGGINGS,     Material.COPPER_BOOTS,
             Material.IRON_HELMET,      Material.IRON_CHESTPLATE,      Material.IRON_LEGGINGS,      Material.IRON_BOOTS);
 
     /** T2 ceiling: Golden armor. */
     public static final List<Material> ARMOR_T2 = List.of(
             Material.LEATHER_HELMET,   Material.LEATHER_CHESTPLATE,   Material.LEATHER_LEGGINGS,   Material.LEATHER_BOOTS,
             Material.CHAINMAIL_HELMET, Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_LEGGINGS, Material.CHAINMAIL_BOOTS,
+            Material.COPPER_HELMET,     Material.COPPER_CHESTPLATE,     Material.COPPER_LEGGINGS,     Material.COPPER_BOOTS,
             Material.IRON_HELMET,      Material.IRON_CHESTPLATE,      Material.IRON_LEGGINGS,      Material.IRON_BOOTS,
             Material.GOLDEN_HELMET,    Material.GOLDEN_CHESTPLATE,    Material.GOLDEN_LEGGINGS,    Material.GOLDEN_BOOTS);
 
@@ -128,6 +137,7 @@ public final class ItemPools {
     public static final List<Material> ARMOR_T3 = List.of(
             Material.LEATHER_HELMET,   Material.LEATHER_CHESTPLATE,   Material.LEATHER_LEGGINGS,   Material.LEATHER_BOOTS,
             Material.CHAINMAIL_HELMET, Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_LEGGINGS, Material.CHAINMAIL_BOOTS,
+            Material.COPPER_HELMET,     Material.COPPER_CHESTPLATE,     Material.COPPER_LEGGINGS,     Material.COPPER_BOOTS,
             Material.IRON_HELMET,      Material.IRON_CHESTPLATE,      Material.IRON_LEGGINGS,      Material.IRON_BOOTS,
             Material.GOLDEN_HELMET,    Material.GOLDEN_CHESTPLATE,    Material.GOLDEN_LEGGINGS,    Material.GOLDEN_BOOTS,
             Material.DIAMOND_HELMET,   Material.DIAMOND_CHESTPLATE,   Material.DIAMOND_LEGGINGS,   Material.DIAMOND_BOOTS);
@@ -137,25 +147,25 @@ public final class ItemPools {
     // ── Mob-specific weapon TYPE pools (single-type, no material filtering needed) ──
 
     public static final List<Material> SWORDS   = List.of(
-            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD,
+            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
             Material.GOLDEN_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD);
     public static final List<Material> SWORDS_T1 = List.of(
-            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD);
+            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD);
     public static final List<Material> SWORDS_T2 = List.of(
-            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD, Material.GOLDEN_SWORD);
+            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD, Material.GOLDEN_SWORD);
     public static final List<Material> SWORDS_T3 = List.of(
-            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD,
+            Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
             Material.GOLDEN_SWORD, Material.DIAMOND_SWORD);
 
     public static final List<Material> AXES     = List.of(
-            Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE,
+            Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE,
             Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE);
     public static final List<Material> AXES_T1  = List.of(
-            Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE);
+            Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE);
     public static final List<Material> AXES_T2  = List.of(
-            Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE, Material.GOLDEN_AXE);
+            Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE, Material.GOLDEN_AXE);
     public static final List<Material> AXES_T3  = List.of(
-            Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE,
+            Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE,
             Material.GOLDEN_AXE, Material.DIAMOND_AXE);
 
     public static final List<Material> RANGED    = List.of(Material.BOW);
