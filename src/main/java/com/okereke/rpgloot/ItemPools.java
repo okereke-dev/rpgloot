@@ -47,38 +47,38 @@ public final class ItemPools {
             Material.NETHERITE_HELMET,  Material.NETHERITE_CHESTPLATE,  Material.NETHERITE_LEGGINGS,  Material.NETHERITE_BOOTS);
 
     public static final List<Material> TOOLS = List.of(
-            Material.IRON_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE,
-            Material.IRON_SHOVEL,  Material.DIAMOND_SHOVEL,  Material.NETHERITE_SHOVEL,
-            Material.IRON_HOE,     Material.DIAMOND_HOE,     Material.NETHERITE_HOE,
+            Material.COPPER_PICKAXE, Material.IRON_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE,
+            Material.COPPER_SHOVEL,  Material.IRON_SHOVEL,  Material.DIAMOND_SHOVEL,  Material.NETHERITE_SHOVEL,
+            Material.COPPER_HOE,     Material.IRON_HOE,     Material.DIAMOND_HOE,     Material.NETHERITE_HOE,
             Material.FISHING_ROD);
 
     // ── Tiered tool pools (pick/shovel/hoe/axe + rod; axes drop as AXE_TOOL) ──
 
     /** T1 ceiling: Iron. */
     public static final List<Material> TOOLS_T1 = List.of(
-            Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE,
-            Material.WOODEN_SHOVEL,  Material.STONE_SHOVEL,  Material.IRON_SHOVEL,
-            Material.WOODEN_HOE,     Material.STONE_HOE,     Material.IRON_HOE,
-            Material.WOODEN_AXE,     Material.STONE_AXE,     Material.IRON_AXE,
+            Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.COPPER_PICKAXE, Material.IRON_PICKAXE,
+            Material.WOODEN_SHOVEL,  Material.STONE_SHOVEL,  Material.COPPER_SHOVEL,  Material.IRON_SHOVEL,
+            Material.WOODEN_HOE,     Material.STONE_HOE,     Material.COPPER_HOE,     Material.IRON_HOE,
+            Material.WOODEN_AXE,     Material.STONE_AXE,     Material.COPPER_AXE,     Material.IRON_AXE,
             Material.FISHING_ROD);
 
     /** T2 ceiling: Golden. */
     public static final List<Material> TOOLS_T2 = List.of(
-            Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE,
-            Material.WOODEN_SHOVEL,  Material.STONE_SHOVEL,  Material.IRON_SHOVEL,  Material.GOLDEN_SHOVEL,
-            Material.WOODEN_HOE,     Material.STONE_HOE,     Material.IRON_HOE,     Material.GOLDEN_HOE,
-            Material.WOODEN_AXE,     Material.STONE_AXE,     Material.IRON_AXE,     Material.GOLDEN_AXE,
+            Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.COPPER_PICKAXE, Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE,
+            Material.WOODEN_SHOVEL,  Material.STONE_SHOVEL,  Material.COPPER_SHOVEL,  Material.IRON_SHOVEL,  Material.GOLDEN_SHOVEL,
+            Material.WOODEN_HOE,     Material.STONE_HOE,     Material.COPPER_HOE,     Material.IRON_HOE,     Material.GOLDEN_HOE,
+            Material.WOODEN_AXE,     Material.STONE_AXE,     Material.COPPER_AXE,     Material.IRON_AXE,     Material.GOLDEN_AXE,
             Material.FISHING_ROD);
 
     /** T3 ceiling: Diamond. Nether/End mobs. Netherite stays boss-exclusive. */
     public static final List<Material> TOOLS_T3 = List.of(
-            Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE,
+            Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.COPPER_PICKAXE, Material.IRON_PICKAXE,
             Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE,
-            Material.WOODEN_SHOVEL,  Material.STONE_SHOVEL,  Material.IRON_SHOVEL,
+            Material.WOODEN_SHOVEL,  Material.STONE_SHOVEL,  Material.COPPER_SHOVEL,  Material.IRON_SHOVEL,
             Material.GOLDEN_SHOVEL,  Material.DIAMOND_SHOVEL,
-            Material.WOODEN_HOE,     Material.STONE_HOE,     Material.IRON_HOE,
+            Material.WOODEN_HOE,     Material.STONE_HOE,     Material.COPPER_HOE,     Material.IRON_HOE,
             Material.GOLDEN_HOE,     Material.DIAMOND_HOE,
-            Material.WOODEN_AXE,     Material.STONE_AXE,     Material.IRON_AXE,
+            Material.WOODEN_AXE,     Material.STONE_AXE,     Material.COPPER_AXE,     Material.IRON_AXE,
             Material.GOLDEN_AXE,     Material.DIAMOND_AXE,
             Material.FISHING_ROD);
 

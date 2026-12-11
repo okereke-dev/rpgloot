@@ -18,7 +18,7 @@ import java.util.logging.Logger;
 public final class ToolCrafting {
 
     public enum MaterialTier {
-        WOOD, STONE, GOLD, IRON, DIAMOND, NETHERITE
+        WOOD, LEATHER, STONE, COPPER, GOLD, IRON, DIAMOND, NETHERITE
     }
 
     private final RPGLootPlugin plugin;
@@ -53,6 +53,26 @@ public final class ToolCrafting {
         return plugin.getConfig().getBoolean("tool-crafting.enabled", true);
     }
 
+    public boolean includeCombatEquipment() {
+        return plugin.getConfig().getBoolean("tool-crafting.include-combat-equipment", true);
+    }
+
+    /** True if this material should receive RPGLoot rarity when crafted (or upgraded via smithing). */
+    public boolean isCraftableRpgMaterial(Material material) {
+        if (material == null || material.isAir()) return false;
+        if (isToolOrAxeMaterial(material)) return true;
+        return includeCombatEquipment() && WeaponType.isSupported(material);
+    }
+
+    /** Resolves the RPGLoot WeaponType for a crafted item. Axes remain {@link WeaponType#AXE_TOOL}. */
+    public WeaponType resolveCraftType(Material material) {
+        if (material == null) return null;
+        WeaponType toolType = resolveToolType(material);
+        if (toolType != null) return toolType;
+        if (!includeCombatEquipment()) return null;
+        return WeaponType.of(material);
+    }
+
     /** True if this material is a pickaxe, shovel, hoe, fishing rod, or axe (tool or combat material). */
     public static boolean isToolOrAxeMaterial(Material material) {
         if (material == null || material.isAir()) return false;
@@ -76,11 +96,15 @@ public final class ToolCrafting {
     public static MaterialTier tierOf(Material material) {
         String name = material.name();
         if (name.startsWith("WOODEN_")) return MaterialTier.WOOD;
+        if (name.startsWith("LEATHER_")) return MaterialTier.LEATHER;
         if (name.startsWith("STONE_")) return MaterialTier.STONE;
+        if (name.startsWith("COPPER_")) return MaterialTier.COPPER;
         if (name.startsWith("GOLDEN_")) return MaterialTier.GOLD;
-        if (name.startsWith("IRON_")) return MaterialTier.IRON;
+        if (name.startsWith("IRON_") || name.startsWith("CHAINMAIL_")) return MaterialTier.IRON;
         if (name.startsWith("DIAMOND_")) return MaterialTier.DIAMOND;
         if (name.startsWith("NETHERITE_")) return MaterialTier.NETHERITE;
+        if (material == Material.MACE || material == Material.TRIDENT) return MaterialTier.DIAMOND;
+        if (material == Material.BOW || material == Material.CROSSBOW) return MaterialTier.IRON;
         if (material == Material.FISHING_ROD) return MaterialTier.WOOD;
         return MaterialTier.WOOD;
     }
@@ -112,7 +136,21 @@ public final class ToolCrafting {
         if (stack == null || stack.getType().isAir()) return stack;
         WeaponType type = resolveToolType(stack.getType());
         if (type == null) return stack;
+        return applyCraftedRarity(stack, type, preserveRarity);
+    }
 
+    /**
+     * Applies RPGLoot rarity to any craftable tool, weapon, or armor stack.
+     * @param preserveRarity if non-null, keep this rarity (e.g. smithing upgrade of an existing RPGLoot item)
+     */
+    public ItemStack toRpgCrafted(ItemStack stack, Rarity preserveRarity) {
+        if (stack == null || stack.getType().isAir()) return stack;
+        WeaponType type = resolveCraftType(stack.getType());
+        if (type == null) return stack;
+        return applyCraftedRarity(stack, type, preserveRarity);
+    }
+
+    private ItemStack applyCraftedRarity(ItemStack stack, WeaponType type, Rarity preserveRarity) {
         Rarity rarity = preserveRarity != null ? preserveRarity : rollCraftRarity(stack.getType());
         // Never exceed craft max for freshly rolled crafts; preserved rarity from loot may be higher after smithing.
         if (preserveRarity == null) {
@@ -136,7 +174,7 @@ public final class ToolCrafting {
 
     private static Rarity defaultMax(MaterialTier tier) {
         return switch (tier) {
-            case WOOD, STONE, GOLD, IRON -> Rarity.RARE;
+            case WOOD, LEATHER, STONE, COPPER, GOLD, IRON -> Rarity.RARE;
             case DIAMOND, NETHERITE -> Rarity.HERO;
         };
     }

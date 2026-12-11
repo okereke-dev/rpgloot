@@ -143,9 +143,12 @@ villager-trades:
 # can reach Hero. Legendary is loot/drop only — never from the crafting table.
 tool-crafting:
   enabled: true
+  include-combat-equipment: true
   max-rarity-by-tier:
     wood: RARE
+    leather: RARE
     stone: RARE
+    copper: RARE
     gold: RARE
     iron: RARE
     diamond: HERO

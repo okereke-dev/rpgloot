@@ -82,19 +82,19 @@ public enum WeaponType {
             Category.TOOL
     ),
     PICKAXE(
-            EnumSet.of(Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE,
+            EnumSet.of(Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.COPPER_PICKAXE, Material.IRON_PICKAXE,
                     Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE),
             EnumSet.of(BonusStat.FORTUNE_BOOST, BonusStat.XP_BOOST, BonusStat.AUTO_SMELT_CHANCE),
             Category.TOOL
     ),
     SHOVEL(
-            EnumSet.of(Material.WOODEN_SHOVEL, Material.STONE_SHOVEL, Material.IRON_SHOVEL,
+            EnumSet.of(Material.WOODEN_SHOVEL, Material.STONE_SHOVEL, Material.COPPER_SHOVEL, Material.IRON_SHOVEL,
                     Material.GOLDEN_SHOVEL, Material.DIAMOND_SHOVEL, Material.NETHERITE_SHOVEL),
             EnumSet.of(BonusStat.FORTUNE_BOOST, BonusStat.XP_BOOST, BonusStat.AUTO_SMELT_CHANCE),
             Category.TOOL
     ),
     HOE(
-            EnumSet.of(Material.WOODEN_HOE, Material.STONE_HOE, Material.IRON_HOE,
+            EnumSet.of(Material.WOODEN_HOE, Material.STONE_HOE, Material.COPPER_HOE, Material.IRON_HOE,
                     Material.GOLDEN_HOE, Material.DIAMOND_HOE, Material.NETHERITE_HOE),
             EnumSet.of(BonusStat.REPLANT_CHANCE, BonusStat.FORTUNE_BOOST, BonusStat.XP_BOOST),
             Category.TOOL
