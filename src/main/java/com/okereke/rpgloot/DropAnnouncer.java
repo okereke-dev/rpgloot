@@ -4,13 +4,11 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Color;
-import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.FireworkMeta;
 
 /**
  * Broadcasts a server-wide message (+ sound/firework) when a player finds a rare
@@ -46,7 +44,7 @@ public final class DropAnnouncer {
         }
 
         if (plugin.getConfig().getBoolean("broadcast.firework", true)) {
-            spawnFirework(finder.getLocation(), rarity.getColor());
+            showCelebration(finder.getLocation(), rarity.getColor());
         }
     }
 
@@ -60,16 +58,12 @@ public final class DropAnnouncer {
         }
     }
 
-    private void spawnFirework(Location loc, TextColor color) {
-        Firework firework = loc.getWorld().spawn(loc, Firework.class);
-        FireworkMeta meta = firework.getFireworkMeta();
-        meta.addEffect(FireworkEffect.builder()
-                .withColor(Color.fromRGB(color.red(), color.green(), color.blue()))
-                .with(FireworkEffect.Type.BURST)
-                .trail(true)
-                .build());
-        meta.setPower(0);
-        firework.setFireworkMeta(meta);
-        firework.detonate();
+    private void showCelebration(Location location, TextColor color) {
+        Location burst = location.clone().add(0, 1.5, 0);
+        Color dust = Color.fromRGB(color.red(), color.green(), color.blue());
+        // Particles render a celebration without spawning a damaging rocket entity.
+        burst.getWorld().spawnParticle(Particle.FIREWORK, burst, 24, 0.3, 0.25, 0.3, 0.12);
+        burst.getWorld().spawnParticle(Particle.DUST, burst, 18, 0.4, 0.35, 0.4, 0,
+                new Particle.DustOptions(dust, 1.25f));
     }
 }
