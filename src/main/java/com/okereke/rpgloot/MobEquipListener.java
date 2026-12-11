@@ -34,6 +34,7 @@ public final class MobEquipListener implements Listener {
 
         LivingEntity entity = event.getEntity();
         if (!(entity instanceof Monster) || lootListener.isBoss(entity)) return;
+        if (lootListener.isLootBlocked(entity.getType(), event.getSpawnReason())) return;
         if (!plugin.getConfig().getBoolean("mob-equip.enabled", true)) return;
         if (!plugin.isDropsAllowed(entity.getLocation())) return;
 

@@ -9,7 +9,10 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Handles all item drops from mobs and bosses.
@@ -29,12 +32,18 @@ import java.util.Random;
  */
 public final class LootListener implements Listener {
 
+    private static final Set<String> DEFAULT_EXCLUDED_MOBS = Set.of("SILVERFISH", "ENDERMITE");
+    private static final Set<String> DEFAULT_EXCLUDED_SPAWN_REASONS = Set.of(
+            "POTION_EFFECT", "SILVERFISH_BLOCK", "SLIME_SPLIT", "SPAWNER_EGG", "BREEDING");
+
     private final RPGLootPlugin plugin;
     private final ItemRarityService rarityService;
     private final RarityRoller roller;
     private final DropAnnouncer announcer;
     private final PlayerStats playerStats;
     private final Random random = new Random();
+    private Set<String> excludedMobs;
+    private Set<String> excludedSpawnReasons;
 
     public LootListener(RPGLootPlugin plugin, ItemRarityService rarityService, PlayerStats playerStats) {
         this.plugin = plugin;
@@ -42,10 +51,35 @@ public final class LootListener implements Listener {
         this.roller = new RarityRoller(plugin.getConfig(), plugin.getLogger());
         this.announcer = new DropAnnouncer(plugin);
         this.playerStats = playerStats;
+        loadExclusions();
     }
 
     public void reload() {
         roller.reload(plugin.getConfig());
+        loadExclusions();
+    }
+
+    private void loadExclusions() {
+        excludedMobs = loadUpperSet("excluded-mobs", DEFAULT_EXCLUDED_MOBS);
+        excludedSpawnReasons = loadUpperSet("excluded-spawn-reasons", DEFAULT_EXCLUDED_SPAWN_REASONS);
+    }
+
+    private Set<String> loadUpperSet(String path, Set<String> defaults) {
+        if (!plugin.getConfig().contains(path)) return defaults;
+        return plugin.getConfig().getStringList(path).stream()
+                .filter(s -> s != null && !s.isBlank())
+                .map(s -> s.trim().toUpperCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    boolean isLootBlocked(EntityType type, SpawnReason reason) {
+        return isLootBlocked(type, reason, excludedMobs, excludedSpawnReasons);
+    }
+
+    static boolean isLootBlocked(EntityType type, SpawnReason reason,
+                                 Set<String> blockedMobs, Set<String> blockedReasons) {
+        if (type != null && blockedMobs.contains(type.name())) return true;
+        return reason != null && blockedReasons.contains(reason.name());
     }
 
     @EventHandler
@@ -58,6 +92,7 @@ public final class LootListener implements Listener {
         }
 
         if (!(entity instanceof Monster)) return;
+        if (isLootBlocked(entity.getType(), entity.getEntitySpawnReason())) return;
         if (!(entity.getKiller() instanceof Player killer)) return;
         if (!killer.hasPermission("rpgloot.drops")) return;
         if (!plugin.isDropsAllowed(entity.getLocation())) return;
