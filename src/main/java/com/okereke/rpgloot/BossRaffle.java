@@ -119,7 +119,10 @@ public final class BossRaffle implements Listener {
         Player winner = participants.get(random.nextInt(participants.size()));
 
         // Event rewards first (everyone, once per event), then the prize, then the announcement.
-        if (ev != null) giveEventRewards(eventId, ev, participants);
+        if (ev != null) {
+            data.set("events-raffles." + eventId, data.getInt("events-raffles." + eventId, 0) + 1);
+            giveEventRewards(eventId, ev, participants);
+        }
         deliverItem(winner, prize.item());
         if (prize.rarity() == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(winner);
         if (prize.artifact() != null) playerStats.recordArtifactFound(winner, prize.artifact());
@@ -179,7 +182,10 @@ public final class BossRaffle implements Listener {
             Instant start = parseTime(ev.getString("start"), id);
             Instant end = parseTime(ev.getString("end"), id);
             if (start == null || end == null) continue;
-            if (!now.isBefore(start) && now.isBefore(end)) return id;
+            if (now.isBefore(start) || !now.isBefore(end)) continue;
+            int max = ev.getInt("max-raffles", 1);
+            if (max > 0 && data.getInt("events-raffles." + id, 0) >= max) continue; // event already won
+            return id;
         }
         return null;
     }
