@@ -39,8 +39,7 @@ permissions:
       rpgloot.command.leaderboard: true
       rpgloot.command.reload: true
       rpgloot.command.raffles: true
-
-  rpgloot.command.debug: true
+      rpgloot.command.debug: true
 
   # ── Commands ──────────────────────────────────────────────────────────
 
