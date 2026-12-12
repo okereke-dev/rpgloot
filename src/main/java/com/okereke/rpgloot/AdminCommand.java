@@ -30,6 +30,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         TYPE_MAP.put("sword",       WeaponType.SWORD);
         TYPE_MAP.put("axe",         WeaponType.AXE);
         TYPE_MAP.put("axe_tool",    WeaponType.AXE_TOOL);
+        TYPE_MAP.put("spear",       WeaponType.SPEAR);
         TYPE_MAP.put("trident",     WeaponType.TRIDENT);
         TYPE_MAP.put("mace",        WeaponType.MACE);
         TYPE_MAP.put("bow",         WeaponType.BOW);
@@ -432,6 +433,27 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 }
             }
 
+            // /rpgloot raffles — last boss raffles (who took part, who won)
+            case "raffles" -> {
+                if (!sender.hasPermission("rpgloot.command.raffles")) { noPermission(sender); return true; }
+                BossRaffle raffle = ((RPGLootPlugin) plugin).getBossRaffle();
+                var history = raffle == null ? java.util.List.<java.util.Map<?, ?>>of() : raffle.history(10);
+                sender.sendMessage(Component.text("─── Boss Raffles ───", NamedTextColor.GOLD));
+                if (history.isEmpty()) {
+                    sender.sendMessage(Component.text("  No raffles yet.", NamedTextColor.DARK_GRAY));
+                }
+                for (var entry : history) {
+                    Object winner = entry.get("winner");
+                    Object event = entry.get("event");
+                    sender.sendMessage(Component.text("  " + entry.get("time") + " · " + entry.get("boss")
+                            + (event != null ? " · event " + event : ""), NamedTextColor.GRAY));
+                    sender.sendMessage(Component.text("    " + (winner != null
+                            ? winner + " won " + entry.get("rarity") + " " + entry.get("item")
+                            : "nobody eligible"), winner != null ? NamedTextColor.GOLD : NamedTextColor.DARK_GRAY));
+                    sender.sendMessage(Component.text("    fighters: " + entry.get("participants"), NamedTextColor.DARK_GRAY));
+                }
+            }
+
             // /rpgloot reload
             case "reload" -> {
                 if (!sender.hasPermission("rpgloot.command.reload")) { noPermission(sender); return true; }
@@ -522,6 +544,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("rpgloot.command.set"))    subs.add("set");
             if (sender.hasPermission("rpgloot.command.clear"))  subs.add("clear");
             if (sender.hasPermission("rpgloot.command.leaderboard")) subs.add("leaderboard");
+            if (sender.hasPermission("rpgloot.command.raffles")) subs.add("raffles");
             if (sender.hasPermission("rpgloot.command.reload")) subs.add("reload");
             if (sender.hasPermission("rpgloot.command.debug"))  subs.add("debug");
             return filter(subs, args[0]);
@@ -608,6 +631,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             helpLine(sender, "/rpgloot clear", "Remove all RPGLoot items from inventory");
         if (sender.hasPermission("rpgloot.command.leaderboard"))
             helpLine(sender, "/rpgloot leaderboard [legendaries|sets]", "View the server leaderboard");
+        if (sender.hasPermission("rpgloot.command.raffles"))
+            helpLine(sender, "/rpgloot raffles", "Last boss raffles: fighters and winner");
         if (sender.hasPermission("rpgloot.command.reload"))
             helpLine(sender, "/rpgloot reload", "Reload config.yml");
         if (sender.hasPermission("rpgloot.command.debug"))

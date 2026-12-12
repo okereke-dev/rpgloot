@@ -19,6 +19,7 @@ public final class WeaponNameGenerator {
         // Weapons
         ADJECTIVES.put(WeaponType.SWORD,     List.of("Obsidian", "Crimson", "Ghostly", "Ashen", "Venomous"));
         ADJECTIVES.put(WeaponType.AXE,       List.of("Savage", "Brutal", "Darkened", "Iron", "Cleaving"));
+        ADJECTIVES.put(WeaponType.SPEAR,     List.of("Swift", "Barbed", "Tempered", "Keen", "Piercing"));
         ADJECTIVES.put(WeaponType.TRIDENT,   List.of("Tidal", "Storm", "Abyssal", "Tempest", "Drowned"));
         ADJECTIVES.put(WeaponType.MACE,      List.of("Heavy", "Divine", "Shattered", "Bone", "Crushing"));
         ADJECTIVES.put(WeaponType.BOW,       List.of("Silent", "Swift", "Phantom", "Twisted", "Elven"));
@@ -38,6 +39,7 @@ public final class WeaponNameGenerator {
         // Weapons
         NOUNS.put(WeaponType.SWORD,     List.of("Blade", "Edge", "Saber", "Fang", "Cleaver", "Reaper", "Cutter"));
         NOUNS.put(WeaponType.AXE,       List.of("Splitter", "Crusher", "Hewer", "Breaker", "Carver", "Cleaver"));
+        NOUNS.put(WeaponType.SPEAR,     List.of("Spear", "Pike", "Lance", "Partisan"));
         NOUNS.put(WeaponType.TRIDENT,   List.of("Spear", "Tide", "Piercer", "Lance", "Fork", "Prong"));
         NOUNS.put(WeaponType.MACE,      List.of("Crusher", "Hammer", "Basher", "Grinder", "Smiter", "Pounder"));
         NOUNS.put(WeaponType.BOW,       List.of("Longbow", "Arc", "Whisper", "Stringer", "Recurve", "Shortbow"));

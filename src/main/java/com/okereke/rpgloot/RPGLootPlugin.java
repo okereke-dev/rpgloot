@@ -14,6 +14,7 @@ public class RPGLootPlugin extends JavaPlugin {
     private VillagerTradeListener villagerTradeListener;
     private SetListener setListener;
     private ChestLootDebug chestLootDebug;
+    private BossRaffle bossRaffle;
     private boolean worldGuardActive;
 
     @Override
@@ -63,6 +64,9 @@ public class RPGLootPlugin extends JavaPlugin {
         chestLootDebug        = new ChestLootDebug(this, structureLootListener);
         structureLootListener.setChestDebug(chestLootDebug);
 
+        bossRaffle            = new BossRaffle(this, playerStats);
+        lootListener.setRaffle(bossRaffle);
+        getServer().getPluginManager().registerEvents(bossRaffle, this);
         getServer().getPluginManager().registerEvents(lootListener, this);
         getServer().getPluginManager().registerEvents(new MobEquipListener(this, rarityService, lootListener), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this, rarityService, setTracker), this);
@@ -114,5 +118,7 @@ public class RPGLootPlugin extends JavaPlugin {
     public ItemRarityService getRarityService() { return rarityService; }
     public SetTracker getSetTracker()           { return setTracker; }
     public PlayerStats getPlayerStats()         { return playerStats; }
+    public LootListener getLootListener()       { return lootListener; }
+    public BossRaffle getBossRaffle()           { return bossRaffle; }
     public ChestLootDebug getChestLootDebug()   { return chestLootDebug; }
 }

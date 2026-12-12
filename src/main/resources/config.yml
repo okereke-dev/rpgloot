@@ -5,7 +5,21 @@
 stats-enabled: true
 
 # Chance that a hostile mob drops a rarity item on death (0.0 - 1.0)
-drop-chance: 0.20
+drop-chance: 0.2
+
+# Trivial swarm mobs that never drop or spawn wearing RPGLoot gear.
+excluded-mobs:
+  - SILVERFISH
+  - ENDERMITE
+
+# Artificial / farm spawn reasons that never drop or spawn wearing RPGLoot gear
+# (blocks Infestation/Oozing/Weaving potion farms, infested stone, slime splits, etc.).
+excluded-spawn-reasons:
+  - POTION_EFFECT
+  - SILVERFISH_BLOCK
+  - SLIME_SPLIT
+  - SPAWNER_EGG
+  - BREEDING0
 
 # Relative weights for what kind of item drops (or is equipped) when a roll succeeds.
 # Tools use the same full rarity roller as weapons (Legendary possible) — craft still caps Legendary out.
@@ -28,6 +42,7 @@ broadcast:
   # Minimum rarity that triggers an announcement: COMMON | UNCOMMON | RARE | HERO | LEGENDARY
   min-rarity: HERO
   sound: true
+  # Visual particles only.
   firework: true
 
 # Drop chance per rarity (%) — must add up to 100
@@ -128,9 +143,12 @@ villager-trades:
 # can reach Hero. Legendary is loot/drop only — never from the crafting table.
 tool-crafting:
   enabled: true
+  include-combat-equipment: true
   max-rarity-by-tier:
     wood: RARE
+    leather: RARE
     stone: RARE
+    copper: RARE
     gold: RARE
     iron: RARE
     diamond: HERO
@@ -177,6 +195,50 @@ boss-drops:
 # drop. See the wiki's Artifacts page for the full list.
 artifact-drops:
   enabled: true
+
+# Boss raffle — instead of dropping the boss weapon for whoever grabs it first, one
+# participant wins it at random (same 1-in-N chance for everyone). Participants: players in
+# the boss's world (or within `radius` blocks of it, 0 = whole world), not spectators, with
+# rpgloot.boss.drops, not AFK for more than `afk-minutes` (0 = off) and, if `require-damage`
+# is on, who hit the boss (melee, arrows, tridents; with crystal-hits-count, hitting an End
+# Crystal also counts for the dragon). Event rewards use the same participant list. Dead players
+# waiting to respawn still count: they get the prize when they respawn. History: raffles.yml
+# and /rpgloot raffles. When enabled, this replaces boss-drops for that boss (chance ignored).
+# message: MiniMessage. Tags: <winner> <count> <item> <rarity> <rarity_color> <participants>.
+# commands: console commands after the draw. Placeholders: {winner} {count} {item} {rarity} {participants}.
+boss-raffle:
+  ender-dragon:
+    enabled: false
+    radius: 0
+    require-damage: false
+    crystal-hits-count: false
+    afk-minutes: 5
+    rarity-weights:
+      HERO: 70
+      LEGENDARY: 30
+    message: "<light_purple>🎲 <white><winner></white> won the Dragon's spoils: <item> <gray>(1 of <count> fighters)</gray>"
+    commands: []
+
+# Events — while an event window is active for its boss, the raffle uses the event's fixed
+# rarity, every participant runs reward-commands once per event ({player} = their name),
+# and everyone also runs bonus-commands if at least bonus-min-players took part.
+# The event's message/commands replace the boss-raffle ones. Times are ISO-8601 with offset.
+# max-raffles (default 1): how many boss kills count as the event; later kills in the window
+# use the normal boss-raffle (no event rewards, normal rarity). 0 = every kill.
+# Example:
+#   dragons-wake:
+#     enabled: true
+#     boss: ender-dragon
+#     start: "2026-12-13T16:00:00-05:00"
+#     end: "2026-12-13T23:00:00-05:00"
+#     rarity: LEGENDARY
+#     max-raffles: 1
+#     reward-commands: ["give {player} diamond 1"]
+#     bonus-min-players: 5
+#     bonus-commands: ["give {player} emerald 1"]
+#     message: "<light_purple>🎲 <winner> won <item> (1 of <count>)"
+#     commands: []
+events: {}
 
 # ══════════════════════════════════════════════════════════════════════
 # ADVANCED BALANCE TUNING

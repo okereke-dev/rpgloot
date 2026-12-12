@@ -1,5 +1,5 @@
 name: RPGLoot
-version: '0.15.0'
+version: '0.16.0'
 main: com.okereke.rpgloot.RPGLootPlugin
 api-version: '26.3'
 author: Okereke
@@ -9,7 +9,7 @@ softdepend: [PlaceholderAPI, WorldGuard]
 commands:
   rpgloot:
     description: RPGLoot admin commands
-    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|reload|debug>
+    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|raffles|reload|debug>
     permission: rpgloot.command.stats
 
 permissions:
@@ -38,6 +38,7 @@ permissions:
       rpgloot.command.clear: true
       rpgloot.command.leaderboard: true
       rpgloot.command.reload: true
+      rpgloot.command.raffles: true
       rpgloot.command.debug: true
 
   # ── Commands ──────────────────────────────────────────────────────────
@@ -80,6 +81,10 @@ permissions:
 
   rpgloot.command.reload:
     description: Use /rpgloot reload to reload config.yml
+    default: op
+
+  rpgloot.command.raffles:
+    description: Use /rpgloot raffles to see the last boss raffles
     default: op
 
   rpgloot.command.debug:
