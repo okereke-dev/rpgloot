@@ -97,6 +97,11 @@ public final class LootListener implements Listener {
             return;
         }
 
+        if (isMiniBoss(entity)) {
+            handleMiniBossDrop(event, entity);
+            return;
+        }
+
         if (!(entity instanceof Monster)) return;
         if (isLootBlocked(entity.getType(), entity.getEntitySpawnReason())) return;
         if (!(entity.getKiller() instanceof Player killer)) return;
@@ -154,10 +159,11 @@ public final class LootListener implements Listener {
         return item;
     }
 
-    /** Shared by death drops and spawn equipment. Spawner ceilings take precedence over RPGMood floors. */
+    /** Shared by death drops and spawn equipment. Regular mob and spawner ceilings take precedence over RPGMood floors. */
     Rarity rollRarity(LivingEntity entity, SpawnReason spawnReason) {
         boolean fromSpawner = spawnReason == SpawnReason.SPAWNER || spawnReason == SpawnReason.TRIAL_SPAWNER;
-        Rarity max = fromSpawner ? Rarity.UNCOMMON : Rarity.LEGENDARY;
+        Rarity regularCap = parseConfigRarity("regular-mob-max-rarity", Rarity.LEGENDARY);
+        Rarity max = fromSpawner && Rarity.UNCOMMON.compareTo(regularCap) < 0 ? Rarity.UNCOMMON : regularCap;
         if (!plugin.getConfig().getBoolean("rpgmood-integration.enabled", true)) {
             return roller.rollWithMax(max);
         }
@@ -169,7 +175,6 @@ public final class LootListener implements Listener {
 
         Rarity floor = RPGMoodIntegration.getRarityFloor(mobLevel, plugin.getConfig().getConfigurationSection("rpgmood-integration.level-thresholds"));
         if (floor == null) return roller.rollWithMax(max);
-        if (!fromSpawner) return roller.rollWithMin(floor);
         return floor.compareTo(max) >= 0 ? max : roller.rollWithRange(floor, max);
     }
 
@@ -238,6 +243,60 @@ public final class LootListener implements Listener {
             case 2  -> ItemPools.TOOLS_T2;
             default -> ItemPools.TOOLS_T1;
         };
+    }
+
+    // ── Mini-boss handling ───────────────────────────────────────────────
+
+    boolean isMiniBoss(LivingEntity entity) {
+        if (!plugin.getConfig().getBoolean("mini-boss-drops.enabled", false)) return false;
+        String key = miniBossConfigKey(entity);
+        return key != null && plugin.getConfig().isConfigurationSection("mini-boss-drops." + key);
+    }
+
+    private void handleMiniBossDrop(EntityDeathEvent event, LivingEntity entity) {
+        if (isLootBlocked(entity.getType(), entity.getEntitySpawnReason())) return;
+        if (!(entity.getKiller() instanceof Player killer)) return;
+        if (!killer.hasPermission("rpgloot.drops")) return;
+        if (!plugin.isDropsAllowed(entity.getLocation())) return;
+
+        String key = miniBossConfigKey(entity);
+        if (key == null) return;
+
+        double chance = plugin.getConfig().getDouble("mini-boss-drops." + key + ".chance", 0.35);
+        if (chance <= 0.0 || random.nextDouble() > chance) return;
+
+        Rarity minRarity = parseConfigRarity("mini-boss-drops." + key + ".min-rarity", Rarity.RARE);
+        Rarity maxRarity = parseConfigRarity("mini-boss-drops." + key + ".max-rarity", Rarity.HERO);
+        if (minRarity.compareTo(maxRarity) > 0) {
+            maxRarity = minRarity;
+        }
+        Rarity rarity = roller.rollWithRange(minRarity, maxRarity);
+
+        int tier = Math.max(2, getMobTier(entity));
+        ItemStack item = rollDropItem(entity, tier, rarity);
+        event.getDrops().add(item);
+        announcer.announce(killer, item, rarity);
+        if (rarity == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(killer);
+    }
+
+    private String miniBossConfigKey(LivingEntity entity) {
+        if (entity instanceof Ravager)     return "ravager";
+        if (entity instanceof Evoker)      return "evoker";
+        if (entity instanceof PiglinBrute) return "piglin-brute";
+        if (entity instanceof Breeze)      return "breeze";
+        if (entity instanceof Shulker)     return "shulker";
+        return null;
+    }
+
+    private Rarity parseConfigRarity(String path, Rarity fallback) {
+        String raw = plugin.getConfig().getString(path);
+        if (raw == null || raw.isBlank()) return fallback;
+        try {
+            return Rarity.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().warning("Invalid rarity '" + raw + "' at " + path + " — defaulting to " + fallback);
+            return fallback;
+        }
     }
 
     // ── Boss handling ─────────────────────────────────────────────────────

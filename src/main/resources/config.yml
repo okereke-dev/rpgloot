@@ -7,6 +7,11 @@ stats-enabled: true
 # Chance that a hostile mob drops a rarity item on death (0.0 - 1.0)
 drop-chance: 0.2
 
+# Maximum rarity that regular hostile mobs can drop or spawn wearing (mob-equip).
+# Applies even when rpgmood-integration raises the mob's level floor.
+# Set to RARE to reserve Hero/Legendary for mini-bosses, bosses, and high-tier structure loot.
+regular-mob-max-rarity: LEGENDARY
+
 # Trivial swarm mobs that never drop or spawn wearing RPGLoot gear.
 excluded-mobs:
   - SILVERFISH
@@ -19,7 +24,7 @@ excluded-spawn-reasons:
   - SILVERFISH_BLOCK
   - SLIME_SPLIT
   - SPAWNER_EGG
-  - BREEDING0
+  - BREEDING
 
 # Relative weights for what kind of item drops (or is equipped) when a roll succeeds.
 # Tools use the same full rarity roller as weapons (Legendary possible) — craft still caps Legendary out.
@@ -168,6 +173,27 @@ tool-crafting:
 mob-equip:
   enabled: true
   chance: 0.15
+
+# Mini-boss drops — tougher structure/event mobs that can roll above regular-mob-max-rarity
+# (up to Diamond pool; Netherite stays exclusive to major bosses).
+mini-boss-drops:
+  enabled: false
+  ravager:
+    chance: 0.50
+    min-rarity: RARE
+    max-rarity: HERO
+  evoker:
+    chance: 0.45
+    min-rarity: RARE
+    max-rarity: HERO
+  piglin-brute:
+    chance: 0.35
+    min-rarity: RARE
+    max-rarity: HERO
+  breeze:
+    chance: 0.30
+    min-rarity: RARE
+    max-rarity: HERO
 
 # Boss drops — guaranteed RPGLoot weapon on death
 # min-rarity and max-rarity define the rarity range (inclusive)
