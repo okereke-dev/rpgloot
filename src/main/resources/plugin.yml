@@ -1,5 +1,5 @@
 name: RPGLoot
-version: '0.16.1'
+version: '0.16.2'
 main: com.okereke.rpgloot.RPGLootPlugin
 api-version: '26.3'
 author: Okereke
@@ -9,7 +9,7 @@ softdepend: [PlaceholderAPI, WorldGuard]
 commands:
   rpgloot:
     description: RPGLoot admin commands
-    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|raffles|reload|debug>
+    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|raffles|event|reload|debug>
     permission: rpgloot.command.stats
 
 permissions:

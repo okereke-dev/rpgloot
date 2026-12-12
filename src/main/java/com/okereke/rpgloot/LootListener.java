@@ -45,6 +45,7 @@ public final class LootListener implements Listener {
     private Set<String> excludedMobs;
     private Set<String> excludedSpawnReasons;
     private BossRaffle raffle;
+    private PrepEventManager prepEvents;
 
     public LootListener(RPGLootPlugin plugin, ItemRarityService rarityService, PlayerStats playerStats) {
         this.plugin = plugin;
@@ -58,6 +59,11 @@ public final class LootListener implements Listener {
     /** Set once at startup; when a boss has boss-raffle enabled, its weapon is raffled instead of dropped. */
     public void setRaffle(BossRaffle raffle) {
         this.raffle = raffle;
+    }
+
+    /** Set once at startup; drives timed/manual preparation events such as The Dragon's Eve. */
+    public void setPrepEvents(PrepEventManager prepEvents) {
+        this.prepEvents = prepEvents;
     }
 
     public void reload() {
@@ -109,10 +115,18 @@ public final class LootListener implements Listener {
         if (!plugin.isDropsAllowed(entity.getLocation())) return;
 
         double dropChance = plugin.getConfig().getDouble("drop-chance", 0.08);
+        if (prepEvents != null) {
+            double override = prepEvents.activeDropChanceOverride();
+            if (override > 0.0) dropChance = override;
+            prepEvents.handleSupplyDrop(killer, entity, false, event.getDrops());
+        }
         if (random.nextDouble() > dropChance) return;
 
         int tier = getMobTier(entity);
         Rarity rarity = rollRarity(entity, entity.getEntitySpawnReason());
+        if (tier < 3 && prepEvents != null && prepEvents.shouldUpgradeOverworldRareToDiamond(entity, rarity)) {
+            tier = 3;
+        }
         ItemStack item = rollDropItem(entity, tier, rarity);
         event.getDrops().add(item);
         announcer.announce(killer, item, rarity);
@@ -261,6 +275,10 @@ public final class LootListener implements Listener {
 
         String key = miniBossConfigKey(entity);
         if (key == null) return;
+
+        if (prepEvents != null) {
+            prepEvents.handleSupplyDrop(killer, entity, true, event.getDrops());
+        }
 
         double chance = plugin.getConfig().getDouble("mini-boss-drops." + key + ".chance", 0.35);
         if (chance <= 0.0 || random.nextDouble() > chance) return;

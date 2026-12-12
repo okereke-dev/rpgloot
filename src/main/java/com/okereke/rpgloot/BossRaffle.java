@@ -70,6 +70,8 @@ public final class BossRaffle implements Listener {
     private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
     /** Boss UUID → players who hit it (or one of its crystals, for the dragon). */
     private final Map<UUID, Set<UUID>> helpers = new HashMap<>();
+    /** Boss UUID → name of the last player who damaged it (fallback when getKiller() is null). */
+    private final Map<UUID, String> lastHitters = new HashMap<>();
     private final Set<UUID> fightHelpers = new HashSet<>();
     private final File file;
     private final YamlConfiguration data;
@@ -99,9 +101,14 @@ public final class BossRaffle implements Listener {
         if (cfg == null) return false;
 
         Set<UUID> hitters = new HashSet<>(helpers.getOrDefault(boss.getUniqueId(), Set.of()));
+        String trackedKiller = lastHitters.remove(boss.getUniqueId());
         if (boss instanceof EnderDragon && cfg.getBoolean("crystal-hits-count", false)) hitters.addAll(fightHelpers);
         helpers.remove(boss.getUniqueId());
         if (boss instanceof EnderDragon) fightHelpers.clear();
+
+        String killerName = boss.getKiller() != null
+                ? boss.getKiller().getName()
+                : (trackedKiller != null ? trackedKiller : "Unknown");
 
         List<Player> participants = participants(boss, cfg, hitters);
         String eventId = activeEvent(bossKey);
@@ -109,8 +116,32 @@ public final class BossRaffle implements Listener {
 
         if (participants.isEmpty()) {
             plugin.getLogger().info("Boss raffle (" + bossKey + "): nobody eligible, no prize.");
-            log(bossKey, eventId, List.of(), null, null);
+            log(bossKey, eventId, killerName, List.of(), null, null);
             return true;
+        }
+
+        // Global cooldown on non-event boss raffles (e.g. 24h on Ender Dragon to prevent crystal farming)
+        double cooldownHours = cfg.getDouble("cooldown-hours", 0.0);
+        if (ev == null && cooldownHours > 0.0) {
+            long lastDraw = data.getLong("cooldowns." + bossKey, 0L);
+            long cooldownMs = (long) (cooldownHours * 3_600_000L);
+            long remainingMs = (lastDraw + cooldownMs) - System.currentTimeMillis();
+            if (lastDraw > 0L && remainingMs > 0L) {
+                String rem = formatRemaining(remainingMs);
+                Map<String, String> cdVars = Map.of(
+                        "remaining", rem,
+                        "killer", killerName,
+                        "boss", bossKey
+                );
+                String cdMsg = cfg.getString("cooldown-message",
+                        "<gray>The Dragon's spoils are still recharging. Next raffle in <white><remaining></white> <dark_gray>(Final blow: <white><killer></white>)</dark_gray></gray>");
+                if (!cdMsg.isBlank()) {
+                    Component rendered = renderPlain(cdMsg, cdVars);
+                    for (Player p : participants) p.sendMessage(rendered);
+                }
+                plugin.getLogger().info("Boss raffle (" + bossKey + ") skipped due to cooldown (" + rem + " remaining; final blow: " + killerName + ").");
+                return true;
+            }
         }
 
         Rarity rarity = ev != null ? parseRarity(ev.getString("rarity", "LEGENDARY"), Rarity.LEGENDARY)
@@ -123,6 +154,7 @@ public final class BossRaffle implements Listener {
             data.set("events-raffles." + eventId, data.getInt("events-raffles." + eventId, 0) + 1);
             giveEventRewards(eventId, ev, participants);
         }
+        data.set("cooldowns." + bossKey, System.currentTimeMillis());
         deliverItem(winner, prize.item());
         if (prize.rarity() == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(winner);
         if (prize.artifact() != null) playerStats.recordArtifactFound(winner, prize.artifact());
@@ -131,6 +163,7 @@ public final class BossRaffle implements Listener {
         String names = String.join(", ", participants.stream().map(Player::getName).toList());
         Map<String, String> vars = new LinkedHashMap<>();
         vars.put("winner", winner.getName());
+        vars.put("killer", killerName);
         vars.put("count", String.valueOf(participants.size()));
         vars.put("item", itemName);
         vars.put("rarity", prize.rarity().getDisplayName());
@@ -147,8 +180,8 @@ public final class BossRaffle implements Listener {
 
         plugin.getLogger().info("Boss raffle (" + bossKey + (eventId != null ? ", event " + eventId : "")
                 + "): " + winner.getName() + " won " + prize.rarity().name() + " " + itemName
-                + " (1 of " + participants.size() + ": " + names + ")");
-        log(bossKey, eventId, participants, winner, prize);
+                + " (final blow: " + killerName + ", 1 of " + participants.size() + ": " + names + ")");
+        log(bossKey, eventId, killerName, participants, winner, prize);
         return true;
     }
 
@@ -294,6 +327,7 @@ public final class BossRaffle implements Listener {
         }
         if (target instanceof LivingEntity living && plugin.getLootListener().isBoss(living)) {
             helpers.computeIfAbsent(target.getUniqueId(), k -> new HashSet<>()).add(attacker.getUniqueId());
+            lastHitters.put(target.getUniqueId(), attacker.getName());
         }
     }
 
@@ -305,12 +339,13 @@ public final class BossRaffle implements Listener {
 
     // ── History ──────────────────────────────────────────────────────────
 
-    private void log(String bossKey, String eventId, List<Player> participants, Player winner, Prize prize) {
+    private void log(String bossKey, String eventId, String killerName, List<Player> participants, Player winner, Prize prize) {
         List<Map<?, ?>> history = new ArrayList<>(data.getMapList("history"));
         Map<String, Object> entry = new LinkedHashMap<>();
         entry.put("time", Instant.now().toString());
         entry.put("boss", bossKey);
         if (eventId != null) entry.put("event", eventId);
+        if (killerName != null && !killerName.isBlank()) entry.put("killer", killerName);
         entry.put("participants", participants.stream().map(Player::getName).toList());
         if (winner != null) {
             entry.put("winner", winner.getName());
@@ -384,6 +419,23 @@ public final class BossRaffle implements Listener {
     private static String plainName(ItemStack item) {
         Component name = item.getItemMeta() != null ? item.getItemMeta().displayName() : null;
         return name != null ? PlainTextComponentSerializer.plainText().serialize(name) : item.getType().name();
+    }
+
+    static String formatRemaining(long millis) {
+        long totalMinutes = Math.max(1L, (millis + 59_999L) / 60_000L);
+        long hours = totalMinutes / 60L;
+        long minutes = totalMinutes % 60L;
+        if (hours > 0 && minutes > 0) return hours + "h " + minutes + "m";
+        if (hours > 0) return hours + "h";
+        return minutes + "m";
+    }
+
+    private Component renderPlain(String template, Map<String, String> vars) {
+        TagResolver.Builder tags = TagResolver.builder();
+        for (Map.Entry<String, String> e : vars.entrySet()) {
+            tags.resolver(Placeholder.unparsed(e.getKey(), e.getValue()));
+        }
+        return MiniMessage.miniMessage().deserialize(template, tags.build());
     }
 
     private Component render(String template, Map<String, String> vars, Prize prize) {

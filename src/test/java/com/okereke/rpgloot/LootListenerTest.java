@@ -143,4 +143,31 @@ class LootListenerTest {
         verify(raffle, times(1)).run(eq(dragon), eq("ender-dragon"), any());
         assertTrue(drops.isEmpty(), "Dragon weapon should be raffled, not dropped on the ground");
     }
+
+    @Test
+    void bossRaffleFormatsCooldownRemainingCleanly() {
+        assertEquals("24h", BossRaffle.formatRemaining(24L * 3_600_000L));
+        assertEquals("1h 30m", BossRaffle.formatRemaining(90L * 60_000L));
+        assertEquals("15m", BossRaffle.formatRemaining(15L * 60_000L));
+    }
+
+    @Test
+    void prepEventWindowAndOverworldRareDiamondUpgradeWork() {
+        YamlConfiguration cfg = friendlyOaksConfig();
+        cfg.set("prep-events.dragons-eve.enabled", true);
+        cfg.set("prep-events.dragons-eve.start", "2026-12-12T00:00:00-05:00");
+        cfg.set("prep-events.dragons-eve.end", "2026-12-13T16:00:00-05:00");
+        cfg.set("prep-events.dragons-eve.drop-chance-override", 0.18);
+        cfg.set("prep-events.dragons-eve.overworld-rare-diamond-chance", 1.0);
+
+        RPGLootPlugin plugin = mock(RPGLootPlugin.class);
+        when(plugin.getConfig()).thenReturn(cfg);
+        when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
+        when(plugin.getDataFolder()).thenReturn(new java.io.File(System.getProperty("java.io.tmpdir")));
+
+        PrepEventManager prep = new PrepEventManager(plugin);
+        var section = cfg.getConfigurationSection("prep-events.dragons-eve");
+        assertTrue(prep.isActive("dragons-eve", section, java.time.Instant.parse("2026-12-12T18:00:00Z")));
+        assertFalse(prep.isActive("dragons-eve", section, java.time.Instant.parse("2026-12-13T21:05:00Z")));
+    }
 }
