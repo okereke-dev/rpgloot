@@ -200,7 +200,8 @@ artifact-drops:
 # participant wins it at random (same 1-in-N chance for everyone). Participants: players in
 # the boss's world (or within `radius` blocks of it, 0 = whole world), not spectators, with
 # rpgloot.boss.drops, not AFK for more than `afk-minutes` (0 = off) and, if `require-damage`
-# is on, who hit the boss (for the dragon, hitting an End Crystal also counts). Dead players
+# is on, who hit the boss (melee, arrows, tridents; with crystal-hits-count, hitting an End
+# Crystal also counts for the dragon). Event rewards use the same participant list. Dead players
 # waiting to respawn still count: they get the prize when they respawn. History: raffles.yml
 # and /rpgloot raffles. When enabled, this replaces boss-drops for that boss (chance ignored).
 # message: MiniMessage. Tags: <winner> <count> <item> <rarity> <rarity_color> <participants>.
@@ -210,6 +211,7 @@ boss-raffle:
     enabled: false
     radius: 0
     require-damage: false
+    crystal-hits-count: false
     afk-minutes: 5
     rarity-weights:
       HERO: 70

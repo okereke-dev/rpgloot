@@ -99,7 +99,7 @@ public final class BossRaffle implements Listener {
         if (cfg == null) return false;
 
         Set<UUID> hitters = new HashSet<>(helpers.getOrDefault(boss.getUniqueId(), Set.of()));
-        if (boss instanceof EnderDragon) hitters.addAll(fightHelpers);
+        if (boss instanceof EnderDragon && cfg.getBoolean("crystal-hits-count", false)) hitters.addAll(fightHelpers);
         helpers.remove(boss.getUniqueId());
         if (boss instanceof EnderDragon) fightHelpers.clear();
 
