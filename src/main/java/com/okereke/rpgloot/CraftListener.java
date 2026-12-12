@@ -43,10 +43,10 @@ public final class CraftListener implements Listener {
         CraftingInventory inv = event.getInventory();
         ItemStack result = inv.getResult();
         if (result == null || result.getType().isAir()) return;
-        if (!ToolCrafting.isToolOrAxeMaterial(result.getType())) return;
+        if (!toolCrafting.isCraftableRpgMaterial(result.getType())) return;
         if (rarityService.getRarity(result) != null) return;
 
-        inv.setResult(toolCrafting.toRpgTool(result, null));
+        inv.setResult(toolCrafting.toRpgCrafted(result, null));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -56,11 +56,11 @@ public final class CraftListener implements Listener {
         SmithingInventory inv = event.getInventory();
         ItemStack result = event.getResult();
         if (result == null || result.getType().isAir()) return;
-        if (!ToolCrafting.isToolOrAxeMaterial(result.getType())) return;
+        if (!toolCrafting.isCraftableRpgMaterial(result.getType())) return;
 
         ItemStack base = inv.getInputEquipment();
         Rarity preserved = base != null ? rarityService.getRarity(base) : null;
-        event.setResult(toolCrafting.toRpgTool(result, preserved));
+        event.setResult(toolCrafting.toRpgCrafted(result, preserved));
     }
 
     /**
@@ -80,9 +80,9 @@ public final class CraftListener implements Listener {
                     if (!toolCrafting.isEnabled()) return;
                     ItemStack result = (ItemStack) getResult.invoke(event);
                     if (result == null || result.getType().isAir()) return;
-                    if (!ToolCrafting.isToolOrAxeMaterial(result.getType())) return;
+                    if (!toolCrafting.isCraftableRpgMaterial(result.getType())) return;
                     if (rarityService.getRarity(result) != null) return;
-                    setResult.invoke(event, toolCrafting.toRpgTool(result, null));
+                    setResult.invoke(event, toolCrafting.toRpgCrafted(result, null));
                 } catch (ReflectiveOperationException ex) {
                     plugin.getLogger().warning("CrafterCraftEvent tool convert failed: " + ex.getMessage());
                 }

@@ -14,6 +14,8 @@ public class RPGLootPlugin extends JavaPlugin {
     private VillagerTradeListener villagerTradeListener;
     private SetListener setListener;
     private ChestLootDebug chestLootDebug;
+    private BossRaffle bossRaffle;
+    private PrepEventManager prepEventManager;
     private boolean worldGuardActive;
 
     @Override
@@ -63,6 +65,12 @@ public class RPGLootPlugin extends JavaPlugin {
         chestLootDebug        = new ChestLootDebug(this, structureLootListener);
         structureLootListener.setChestDebug(chestLootDebug);
 
+        bossRaffle            = new BossRaffle(this, playerStats);
+        prepEventManager      = new PrepEventManager(this);
+        lootListener.setRaffle(bossRaffle);
+        lootListener.setPrepEvents(prepEventManager);
+        getServer().getPluginManager().registerEvents(bossRaffle, this);
+        getServer().getPluginManager().registerEvents(prepEventManager, this);
         getServer().getPluginManager().registerEvents(lootListener, this);
         getServer().getPluginManager().registerEvents(new MobEquipListener(this, rarityService, lootListener), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this, rarityService, setTracker), this);
@@ -114,5 +122,8 @@ public class RPGLootPlugin extends JavaPlugin {
     public ItemRarityService getRarityService() { return rarityService; }
     public SetTracker getSetTracker()           { return setTracker; }
     public PlayerStats getPlayerStats()         { return playerStats; }
+    public LootListener getLootListener()       { return lootListener; }
+    public BossRaffle getBossRaffle()           { return bossRaffle; }
+    public PrepEventManager getPrepEvents()     { return prepEventManager; }
     public ChestLootDebug getChestLootDebug()   { return chestLootDebug; }
 }
