@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0] — 2026-12-12
+
+### Added
+- **Boss raffle** (`boss-raffle.<boss>`, off by default; Ender Dragon first). The boss weapon is no longer dropped for whoever grabs it: one participant wins it at random (1 in N) and gets it straight into their inventory (feet if full; on respawn if dead). Participants are the players in the boss's world (optional `radius`), not spectators, not AFK (`afk-minutes`), optionally only those who hit the boss or an End Crystal (`require-damage`). Rarity from `rarity-weights` (default HERO 70 / LEGENDARY 30). MiniMessage announcement plus optional console `commands`.
+- **Boss events** (`events.<id>`): during a time window (`start`/`end`, ISO-8601) the raffle uses a fixed `rarity` (e.g. LEGENDARY) and every participant gets `reward-commands` once per event, plus `bonus-commands` when at least `bonus-min-players` fought.
+- **`/rpgloot raffles`** (`rpgloot.command.raffles`, op): last 10 draws with fighters, winner and item. History and pending deliveries live in `raffles.yml`.
+
 ## [0.15.0] — 2026-11-29
 
 ### Changed

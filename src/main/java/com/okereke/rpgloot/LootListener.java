@@ -44,6 +44,7 @@ public final class LootListener implements Listener {
     private final Random random = new Random();
     private Set<String> excludedMobs;
     private Set<String> excludedSpawnReasons;
+    private BossRaffle raffle;
 
     public LootListener(RPGLootPlugin plugin, ItemRarityService rarityService, PlayerStats playerStats) {
         this.plugin = plugin;
@@ -52,6 +53,11 @@ public final class LootListener implements Listener {
         this.announcer = new DropAnnouncer(plugin);
         this.playerStats = playerStats;
         loadExclusions();
+    }
+
+    /** Set once at startup; when a boss has boss-raffle enabled, its weapon is raffled instead of dropped. */
+    public void setRaffle(BossRaffle raffle) {
+        this.raffle = raffle;
     }
 
     public void reload() {
@@ -247,11 +253,18 @@ public final class LootListener implements Listener {
         if (!plugin.getConfig().getBoolean("boss-drops.enabled", true)) return;
         if (!plugin.isDropsAllowed(entity.getLocation())) return;
 
-        // Only drop for the killing player if they have permission
-        if (entity.getKiller() instanceof Player killer && !killer.hasPermission("rpgloot.boss.drops")) return;
-
         String key = bossConfigKey(entity);
         if (key == null) return;
+
+        // Raffle mode: the weapon goes to one random participant instead of the ground,
+        // whoever (or whatever) landed the last hit. Rarity comes from the raffle/event config.
+        if (raffle != null && raffle.isEnabled(key)) {
+            raffle.run(entity, key, rarity -> buildBossPrize(entity, rarity));
+            return;
+        }
+
+        // Only drop for the killing player if they have permission
+        if (entity.getKiller() instanceof Player killer && !killer.hasPermission("rpgloot.boss.drops")) return;
 
         double chance = plugin.getConfig().getDouble("boss-drops." + key + ".chance", 1.0);
         if (random.nextDouble() > chance) return;
@@ -260,30 +273,33 @@ public final class LootListener implements Listener {
         Rarity maxRarity = parseRarity(key, "max-rarity", Rarity.LEGENDARY);
         Rarity rarity = roller.rollWithRange(minRarity, maxRarity);
 
+        BossRaffle.Prize prize = buildBossPrize(entity, rarity);
+        event.getDrops().add(prize.item());
+
+        if (entity.getKiller() instanceof Player killer) {
+            announcer.announce(killer, prize.item(), prize.rarity());
+            if (prize.rarity() == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(killer);
+            if (prize.artifact() != null) playerStats.recordArtifactFound(killer, prize.artifact());
+        }
+    }
+
+    /** Builds a boss weapon of the given rarity (Hero+ may become the boss's Artifact). */
+    BossRaffle.Prize buildBossPrize(LivingEntity entity, Rarity rarity) {
         // Artifacts are gated on the boss's own top roll (Hero+), not strictly Legendary — some
         // bosses (e.g. Elder Guardian) intentionally cap below Legendary in their normal pool,
         // but their unique Artifact is still a rare, deliberate exception to that ceiling.
-        ItemStack item;
         Artifact artifact = rarity.ordinal() >= Rarity.HERO.ordinal() ? rollArtifactFor(entity) : null;
-        Rarity announceRarity = rarity;
         if (artifact != null) {
-            item = new ItemStack(artifact.getMaterial());
+            ItemStack item = new ItemStack(artifact.getMaterial());
             rarityService.applyArtifact(item, artifact);
-            announceRarity = Rarity.LEGENDARY; // artifacts are always Legendary-tier internally
-        } else {
-            // Bosses are the only source of Netherite — use full pool including netherite
-            List<org.bukkit.Material> pool = getBossWeaponPool(entity);
-            org.bukkit.Material mat = pool.get(random.nextInt(pool.size()));
-            item = new ItemStack(mat);
-            rarityService.applyRarity(item, rarity);
+            return new BossRaffle.Prize(item, Rarity.LEGENDARY, artifact); // artifacts are always Legendary-tier internally
         }
-        event.getDrops().add(item);
-
-        if (entity.getKiller() instanceof Player killer) {
-            announcer.announce(killer, item, announceRarity);
-            if (announceRarity == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(killer);
-            if (artifact != null) playerStats.recordArtifactFound(killer, artifact);
-        }
+        // Bosses are the only source of Netherite — use full pool including netherite
+        List<org.bukkit.Material> pool = getBossWeaponPool(entity);
+        org.bukkit.Material mat = pool.get(random.nextInt(pool.size()));
+        ItemStack item = new ItemStack(mat);
+        rarityService.applyRarity(item, rarity);
+        return new BossRaffle.Prize(item, rarity, null);
     }
 
     private List<org.bukkit.Material> getBossWeaponPool(LivingEntity entity) {
