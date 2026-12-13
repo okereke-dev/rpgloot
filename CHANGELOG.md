@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.0] — 2026-12-13
+
+### Added
+- **Rarity tags** (`rarity-tags`, off by default): each rarity (and artifacts) can show as a badge glyph from a resource-pack font instead of the plain word — in the item's rarity line and in drop announcements. The glyph is written with its font directly, so it does not depend on another plugin parsing tags inside items.
+- `rarity-tags.colors`: optional item-name colors per rarity and for artifacts (works with tags off too).
+- `<rarity_tag>` placeholder in raffle/event messages (badge, or the colored word when tags are off).
+- **Existing items restyle themselves** (`rarity-tags.update-existing-items`, default on) on join, inventory open and pickup: only the rarity line and name/set colors change, never stats or data.
+
+## [0.16.0] — 2026-12-12
+
+### Added
+- **Boss raffle** (`boss-raffle.<boss>`, off by default; Ender Dragon first). The boss weapon is no longer dropped for whoever grabs it: one participant wins it at random (1 in N) and gets it straight into their inventory (feet if full; on respawn if dead). Participants are the players in the boss's world (optional `radius`), not spectators, not AFK (`afk-minutes`), optionally only those who hit the boss (`require-damage`; End Crystal hits count with `crystal-hits-count`). Event rewards use the same participant list. Rarity from `rarity-weights` (default HERO 70 / LEGENDARY 30). MiniMessage announcement plus optional console `commands`.
+- **Boss events** (`events.<id>`): during a time window (`start`/`end`, ISO-8601) the raffle uses a fixed `rarity` (e.g. LEGENDARY) and every participant gets `reward-commands` once per event, plus `bonus-commands` when at least `bonus-min-players` fought. `max-raffles` (default 1) limits how many kills count as the event; later kills use the normal raffle.
+- **`/rpgloot raffles`** (`rpgloot.command.raffles`, op): last 10 draws with fighters, winner and item. History and pending deliveries live in `raffles.yml`.
+
 ## [0.15.0] — 2026-11-29
 
 ### Changed

@@ -30,6 +30,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         TYPE_MAP.put("sword",       WeaponType.SWORD);
         TYPE_MAP.put("axe",         WeaponType.AXE);
         TYPE_MAP.put("axe_tool",    WeaponType.AXE_TOOL);
+        TYPE_MAP.put("spear",       WeaponType.SPEAR);
         TYPE_MAP.put("trident",     WeaponType.TRIDENT);
         TYPE_MAP.put("mace",        WeaponType.MACE);
         TYPE_MAP.put("bow",         WeaponType.BOW);
@@ -432,6 +433,65 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 }
             }
 
+            // /rpgloot raffles — last boss raffles (who took part, who won)
+            case "raffles" -> {
+                if (!sender.hasPermission("rpgloot.command.raffles")) { noPermission(sender); return true; }
+                BossRaffle raffle = ((RPGLootPlugin) plugin).getBossRaffle();
+                var history = raffle == null ? java.util.List.<java.util.Map<?, ?>>of() : raffle.history(10);
+                sender.sendMessage(Component.text("─── Boss Raffles ───", NamedTextColor.GOLD));
+                if (history.isEmpty()) {
+                    sender.sendMessage(Component.text("  No raffles yet.", NamedTextColor.DARK_GRAY));
+                }
+                for (var entry : history) {
+                    Object winner = entry.get("winner");
+                    Object event = entry.get("event");
+                    Object killer = entry.get("killer");
+                    sender.sendMessage(Component.text("  " + entry.get("time") + " · " + entry.get("boss")
+                            + (event != null ? " · event " + event : ""), NamedTextColor.GRAY));
+                    sender.sendMessage(Component.text("    " + (winner != null
+                            ? winner + " won " + entry.get("rarity") + " " + entry.get("item")
+                            : "nobody eligible")
+                            + (killer != null ? " (final blow: " + killer + ")" : ""),
+                            winner != null ? NamedTextColor.GOLD : NamedTextColor.DARK_GRAY));
+                    sender.sendMessage(Component.text("    fighters: " + entry.get("participants"), NamedTextColor.DARK_GRAY));
+                }
+            }
+
+            // /rpgloot event <id> <on|off|status> — toggle or inspect preparation events
+            case "event" -> {
+                if (!sender.hasPermission("rpgloot.command.reload")) { noPermission(sender); return true; }
+                PrepEventManager prep = ((RPGLootPlugin) plugin).getPrepEvents();
+                if (prep == null) { sender.sendMessage(err("Prep events not initialized.")); return true; }
+                if (args.length < 2) {
+                    String active = prep.activeEventId();
+                    sender.sendMessage(Component.text("Prep events: " + prep.configuredEventIds()
+                            + " | Active: " + (active != null ? active : "none"), NamedTextColor.GOLD));
+                    sender.sendMessage(Component.text("Usage: /rpgloot event <id> <on|off|status>", NamedTextColor.GRAY));
+                    return true;
+                }
+                String id = args[1];
+                String action = args.length >= 3 ? args[2].toLowerCase() : "status";
+                switch (action) {
+                    case "on", "start" -> {
+                        if (!prep.setManualState(id, true)) {
+                            sender.sendMessage(err("Unknown prep event: " + id));
+                            return true;
+                        }
+                        sender.sendMessage(Component.text("Prep event '" + id + "' ENABLED (public announcements sent).", NamedTextColor.GREEN));
+                    }
+                    case "off", "stop" -> {
+                        if (!prep.setManualState(id, false)) {
+                            sender.sendMessage(err("Unknown prep event: " + id));
+                            return true;
+                        }
+                        sender.sendMessage(Component.text("Prep event '" + id + "' DISABLED (public announcements sent).", NamedTextColor.YELLOW));
+                    }
+                    default -> sender.sendMessage(Component.text(
+                            "Prep event '" + id + "' is currently " + (prep.isActive(id) ? "ACTIVE" : "INACTIVE"),
+                            prep.isActive(id) ? NamedTextColor.GREEN : NamedTextColor.GRAY));
+                }
+            }
+
             // /rpgloot reload
             case "reload" -> {
                 if (!sender.hasPermission("rpgloot.command.reload")) { noPermission(sender); return true; }
@@ -522,6 +582,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("rpgloot.command.set"))    subs.add("set");
             if (sender.hasPermission("rpgloot.command.clear"))  subs.add("clear");
             if (sender.hasPermission("rpgloot.command.leaderboard")) subs.add("leaderboard");
+            if (sender.hasPermission("rpgloot.command.raffles")) subs.add("raffles");
+            if (sender.hasPermission("rpgloot.command.reload")) subs.add("event");
             if (sender.hasPermission("rpgloot.command.reload")) subs.add("reload");
             if (sender.hasPermission("rpgloot.command.debug"))  subs.add("debug");
             return filter(subs, args[0]);
@@ -608,6 +670,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             helpLine(sender, "/rpgloot clear", "Remove all RPGLoot items from inventory");
         if (sender.hasPermission("rpgloot.command.leaderboard"))
             helpLine(sender, "/rpgloot leaderboard [legendaries|sets]", "View the server leaderboard");
+        if (sender.hasPermission("rpgloot.command.raffles"))
+            helpLine(sender, "/rpgloot raffles", "Last boss raffles: fighters and winner");
         if (sender.hasPermission("rpgloot.command.reload"))
             helpLine(sender, "/rpgloot reload", "Reload config.yml");
         if (sender.hasPermission("rpgloot.command.debug"))

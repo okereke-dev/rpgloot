@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.plugin.Plugin;
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -78,7 +80,9 @@ public final class ItemRarityService {
 
         Material mat = item.getType();
 
-        if (statsEnabled && type.isWeapon() && !isRanged(type)) {
+        if (statsEnabled && (type.isWeapon() || type.isArmor()) && VanillaStats.usesNativeEquipmentStats(mat)) {
+            applyNativeEquipmentBonuses(meta, mat, type, primaryMult, speedMult, armorMult);
+        } else if (statsEnabled && type.isWeapon() && !isRanged(type)) {
             double damageBonus = VanillaStats.baseDamage(mat) * (primaryMult - 1.0);
             double speedBonus  = VanillaStats.baseSpeed(mat)  * (speedMult  - 1.0);
             // A custom AttributeModifier on an item REPLACES that item's intrinsic vanilla
@@ -125,7 +129,7 @@ public final class ItemRarityService {
         meta.displayName(Component.text(itemName, rarity.getColor()).decoration(TextDecoration.ITALIC, false));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text(rarity.getDisplayName(), rarity.getColor()).decoration(TextDecoration.ITALIC, false));
+        lore.add(RarityTags.loreLine(rarity));
         lore.add(Component.empty());
 
         if (type.isWeapon()) {
@@ -213,12 +217,12 @@ public final class ItemRarityService {
         meta.getPersistentDataContainer().set(Keys.WEAPON_NAME, PersistentDataType.STRING, artifact.getDisplayName());
         meta.getPersistentDataContainer().set(Keys.ARTIFACT_ID, PersistentDataType.STRING, artifact.name());
 
-        TextColor artifactColor = TextColor.color(0xB026FF);
+        TextColor artifactColor = RarityTags.artifactColor();
         meta.displayName(Component.text("✦ " + artifact.getDisplayName() + " ✦", artifactColor)
                 .decoration(TextDecoration.ITALIC, false));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text("Artifact", artifactColor).decoration(TextDecoration.ITALIC, false));
+        lore.add(RarityTags.artifactLoreLine());
         lore.add(Component.empty());
         for (String line : artifact.getFlavorText()) {
             lore.add(Component.text(line, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, true));
@@ -246,6 +250,39 @@ public final class ItemRarityService {
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         item.setItemMeta(meta);
         return item;
+    }
+
+    // Preserve the native attribute component (including spear reach and equipment slots).
+    private void applyNativeEquipmentBonuses(ItemMeta meta, Material material, WeaponType type,
+                                             double damageMult, double speedMult, double armorMult) {
+        if (!meta.hasAttributeModifiers()) {
+            meta.setAttributeModifiers(material.getDefaultAttributeModifiers());
+        }
+        if (type.isArmor()) {
+            addNativeBonus(meta, material, Attribute.ARMOR, "armor",
+                    VanillaStats.baseArmor(material) * (armorMult - 1.0));
+        } else {
+            addNativeBonus(meta, material, Attribute.ATTACK_DAMAGE, "damage",
+                    VanillaStats.baseDamage(material) * (damageMult - 1.0));
+            addNativeBonus(meta, material, Attribute.ATTACK_SPEED, "speed",
+                    VanillaStats.baseSpeed(material) * (speedMult - 1.0));
+        }
+    }
+
+    private void addNativeBonus(ItemMeta meta, Material material, Attribute attribute, String name, double bonus) {
+        var modifiers = material.getDefaultAttributeModifiers().get(attribute);
+        if (modifiers.isEmpty()) return;
+        var key = new NamespacedKey(plugin, "bonus_" + name + "_" + material.name().toLowerCase(Locale.ROOT));
+        var current = meta.getAttributeModifiers(attribute);
+        if (current != null) {
+            for (AttributeModifier modifier : List.copyOf(current)) {
+                if (modifier.getKey().equals(key)) meta.removeAttributeModifier(attribute, modifier);
+            }
+        }
+        if (bonus > 0.0) {
+            meta.addAttributeModifier(attribute, new AttributeModifier(key, bonus,
+                    AttributeModifier.Operation.ADD_NUMBER, modifiers.iterator().next().getSlotGroup()));
+        }
     }
 
     // ── Passive attribute stats (applied directly to item, not via listeners) ─

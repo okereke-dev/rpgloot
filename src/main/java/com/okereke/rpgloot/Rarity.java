@@ -12,6 +12,8 @@ public enum Rarity {
     LEGENDARY(NamedTextColor.GOLD, "Legendary", 1.30, 1.40, 1.10, 1.20, 1.60, 1.85, 2, 2);
 
     private final TextColor color;
+    /** Optional override from config (rarity-tags.colors); null = built-in color. */
+    private TextColor colorOverride;
     private final String displayName;
     private final double minDamageMultiplier;
     private final double maxDamageMultiplier;
@@ -39,8 +41,18 @@ public enum Rarity {
         this.dropWeight = dropWeight;
     }
 
+    /** Item name / text color: the configured override if any, otherwise the built-in color. */
     public TextColor getColor() {
+        return colorOverride != null ? colorOverride : color;
+    }
+
+    /** Built-in color, ignoring config overrides. */
+    public TextColor getDefaultColor() {
         return color;
+    }
+
+    void setColorOverride(TextColor override) {
+        this.colorOverride = override;
     }
 
     public String getDisplayName() {

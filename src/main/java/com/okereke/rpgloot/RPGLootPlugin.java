@@ -14,6 +14,8 @@ public class RPGLootPlugin extends JavaPlugin {
     private VillagerTradeListener villagerTradeListener;
     private SetListener setListener;
     private ChestLootDebug chestLootDebug;
+    private BossRaffle bossRaffle;
+    private PrepEventManager prepEventManager;
     private boolean worldGuardActive;
 
     @Override
@@ -48,6 +50,7 @@ public class RPGLootPlugin extends JavaPlugin {
         reloadConfig();
         getConfig().options().copyDefaults(true);
         Keys.init(this);
+        RarityTags.reload(getConfig(), getLogger());
 
         balanceConfig = new BalanceConfig(getConfig(), getLogger());
         rarityService = new ItemRarityService(this, balanceConfig);
@@ -63,6 +66,12 @@ public class RPGLootPlugin extends JavaPlugin {
         chestLootDebug        = new ChestLootDebug(this, structureLootListener);
         structureLootListener.setChestDebug(chestLootDebug);
 
+        bossRaffle            = new BossRaffle(this, playerStats);
+        prepEventManager      = new PrepEventManager(this);
+        lootListener.setRaffle(bossRaffle);
+        lootListener.setPrepEvents(prepEventManager);
+        getServer().getPluginManager().registerEvents(bossRaffle, this);
+        getServer().getPluginManager().registerEvents(prepEventManager, this);
         getServer().getPluginManager().registerEvents(lootListener, this);
         getServer().getPluginManager().registerEvents(new MobEquipListener(this, rarityService, lootListener), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this, rarityService, setTracker), this);
@@ -75,6 +84,7 @@ public class RPGLootPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(setListener, this);
         getServer().getPluginManager().registerEvents(new SetsMenuListener(), this);
         getServer().getPluginManager().registerEvents(chestLootDebug, this);
+        getServer().getPluginManager().registerEvents(new ItemStyleUpdater(this), this);
 
         AdminCommand adminCommand = new AdminCommand(this, rarityService, setTracker, playerStats);
         getCommand("rpgloot").setExecutor(adminCommand);
@@ -104,6 +114,7 @@ public class RPGLootPlugin extends JavaPlugin {
         reloadConfig();
         getConfig().options().copyDefaults(true);
         balanceConfig.reload(getConfig());
+        RarityTags.reload(getConfig(), getLogger());
         rarityService.clearStatCache();
         lootListener.reload();
         structureLootListener.reload();
@@ -114,5 +125,8 @@ public class RPGLootPlugin extends JavaPlugin {
     public ItemRarityService getRarityService() { return rarityService; }
     public SetTracker getSetTracker()           { return setTracker; }
     public PlayerStats getPlayerStats()         { return playerStats; }
+    public LootListener getLootListener()       { return lootListener; }
+    public BossRaffle getBossRaffle()           { return bossRaffle; }
+    public PrepEventManager getPrepEvents()     { return prepEventManager; }
     public ChestLootDebug getChestLootDebug()   { return chestLootDebug; }
 }
