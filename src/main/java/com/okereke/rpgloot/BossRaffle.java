@@ -149,10 +149,9 @@ public final class BossRaffle implements Listener {
             data.set("cooldowns." + bossKey, System.currentTimeMillis());
             giveEventRewards(eventId, ev, participants);
             for (Player fighter : participants) {
-                Rarity rolled = random.nextBoolean() ? Rarity.HERO : Rarity.LEGENDARY;
-                Prize gear = plugin.getLootListener().buildEventGear(rolled);
+                Prize gear = rollEventGear();
                 deliverItem(fighter, gear.item());
-                if (rolled == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(fighter);
+                if (gear.rarity() == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(fighter);
             }
             log(bossKey, eventId, killerName, participants, null, null);
             return true;
@@ -259,17 +258,37 @@ public final class BossRaffle implements Listener {
 
     // ── Delivery (dead players get it on respawn/join) ───────────────────
 
+    private Prize rollEventGear() {
+        Rarity rarity = random.nextBoolean() ? Rarity.HERO : Rarity.LEGENDARY;
+        return plugin.getLootListener().buildEventGear(rarity);
+    }
+
+    void awardFinalHitGear(UUID winner) {
+        Prize gear = rollEventGear();
+        Player player = Bukkit.getPlayer(winner);
+        if (player == null) {
+            queueItem(winner, gear.item());
+        } else {
+            deliverItem(player, gear.item());
+            if (gear.rarity() == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(player);
+        }
+    }
+
     private void deliverItem(Player winner, ItemStack item) {
         if (winner.isDead() || !winner.isOnline()) {
-            String path = "pending." + winner.getUniqueId() + ".items";
-            List<ItemStack> items = new ArrayList<>();
-            for (Object o : data.getList(path, List.of())) if (o instanceof ItemStack s) items.add(s);
-            items.add(item);
-            data.set(path, items);
-            save();
+            queueItem(winner.getUniqueId(), item);
             return;
         }
         giveNow(winner, List.of(item));
+    }
+
+    private void queueItem(UUID winner, ItemStack item) {
+        String path = "pending." + winner + ".items";
+        List<ItemStack> items = new ArrayList<>();
+        for (Object o : data.getList(path, List.of())) if (o instanceof ItemStack s) items.add(s);
+        items.add(item);
+        data.set(path, items);
+        save();
     }
 
     private void giveNow(Player p, List<ItemStack> items) {

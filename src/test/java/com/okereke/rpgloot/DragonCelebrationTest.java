@@ -39,10 +39,13 @@ class DragonCelebrationTest {
     void awardsTopDamageAndAnnouncesDifferentFinalHitterExactlyOnceAcrossReload() {
         var config = new YamlConfiguration();
         config.set("events.dragons-wake.celebration.enabled", true);
+        config.set("events.dragons-wake.celebration.final-hit-bonus", true);
         config.set("events.dragons-wake.start", OffsetDateTime.now().minusHours(1).toString());
         config.set("events.dragons-wake.end", OffsetDateTime.now().plusHours(1).toString());
         config.set("events.dragons-wake.boss", "ender-dragon");
         RPGLootPlugin plugin = plugin(config);
+        var bonuses = mock(BossRaffle.class);
+        when(plugin.getBossRaffle()).thenReturn(bonuses);
         var scheduler = mock(BukkitScheduler.class);
         var world = mock(World.class);
         when(world.getUID()).thenReturn(UUID.randomUUID());
@@ -90,6 +93,7 @@ class DragonCelebrationTest {
             assertEquals("Fern", saved.getString("award.final-hit"));
             assertFalse(saved.getBoolean("award.delivered"));
             assertEquals(2, messages.size());
+            verify(bonuses).awardFinalHitGear(finalHit.getUniqueId());
             assertTrue(PlainTextComponentSerializer.plainText().serialize(messages.get(0)).contains("Oak"));
             assertTrue(PlainTextComponentSerializer.plainText().serialize(messages.get(1)).contains("Final blow: Fern"));
 

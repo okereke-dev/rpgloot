@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.2
+
+- The fighter who lands the final blow can earn a second random Hero or Legendary gear piece.
+
 ## 0.17.1
 
 - The Dragon’s Wake can award the Dragon Egg to the top damage dealer, announce the final blow and launch one harmless firework. The persisted result closes the event early.

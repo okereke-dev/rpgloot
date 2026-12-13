@@ -154,7 +154,11 @@ final class DragonCelebration implements Listener {
         announce("<icon> <#C9A2FF>The Dragon’s Wake is complete! <#8FD16A><player></#8FD16A> <#E8E2D0>dealt the most damage and earned the Dragon Egg.",
                 '\uf389', winner.name());
         if (fight.finalHit != null) {
-            announce("<icon> <#F3C93F>Final blow: <#8FD16A><player>", '\uf38f', fight.finalHit.name());
+            boolean bonus = plugin.getConfig().getBoolean(CONFIG + ".final-hit-bonus");
+            if (bonus) plugin.getBossRaffle().awardFinalHitGear(fight.finalHit.id());
+            String message = "<icon> <#F3C93F>Final blow: <#8FD16A><player></#8FD16A>";
+            if (bonus) message += " <#E8E2D0>earned an extra Hero or Legendary gear piece.";
+            announce(message, '\uf38f', fight.finalHit.name());
         }
         var location = event.getBlock().getLocation().add(0.5, 2, 0.5);
         world.spawn(location, Firework.class, firework -> {
