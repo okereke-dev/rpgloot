@@ -44,8 +44,13 @@ class DragonCelebrationTest {
         config.set("events.dragons-wake.end", OffsetDateTime.now().plusHours(1).toString());
         config.set("events.dragons-wake.boss", "ender-dragon");
         RPGLootPlugin plugin = plugin(config);
-        var bonuses = mock(BossRaffle.class);
-        when(plugin.getBossRaffle()).thenReturn(bonuses);
+        config.set("boss-raffle.ender-dragon.enabled", true);
+        config.set("boss-raffle.ender-dragon.cooldown-hours", 24);
+        config.set("events.dragons-wake.random-gear-per-fighter", true);
+        var forge = mock(LootListener.class);
+        when(plugin.getLootListener()).thenReturn(forge);
+        var gear = mock(org.bukkit.inventory.ItemStack.class);
+        when(forge.buildEventGear(any())).thenAnswer(call -> new BossRaffle.Prize(gear, call.getArgument(0), null));
         var scheduler = mock(BukkitScheduler.class);
         var world = mock(World.class);
         when(world.getUID()).thenReturn(UUID.randomUUID());
@@ -61,6 +66,15 @@ class DragonCelebrationTest {
         var egg = new DragonEggFormEvent(block, mock(org.bukkit.block.BlockState.class), battle);
         var top = player("Oak");
         var finalHit = player("Fern");
+        when(world.getPlayers()).thenReturn(java.util.List.of(top, finalHit));
+        for (Player fighter : java.util.List.of(top, finalHit)) {
+            var inventory = mock(org.bukkit.inventory.PlayerInventory.class);
+            when(fighter.getInventory()).thenReturn(inventory);
+            when(fighter.hasPermission("rpgloot.boss.drops")).thenReturn(true);
+            when(fighter.isOnline()).thenReturn(true);
+            doReturn(new java.util.HashMap<>()).when(inventory).addItem(any(org.bukkit.inventory.ItemStack[].class));
+        }
+        var finalId = finalHit.getUniqueId();
         var messages = new java.util.ArrayList<Component>();
 
         try (var bukkit = mockStatic(Bukkit.class)) {
@@ -70,11 +84,15 @@ class DragonCelebrationTest {
                 messages.add(call.getArgument(0));
                 return 0;
             });
+            bukkit.when(() -> Bukkit.getPlayer(finalId)).thenReturn(finalHit);
+            var raffle = new BossRaffle(plugin, mock(PlayerStats.class));
+            when(plugin.getBossRaffle()).thenReturn(raffle);
             var celebration = new DragonCelebration(plugin);
             when(plugin.getDragonCelebration()).thenReturn(celebration);
             assertEquals("ACTIVE", celebration.status());
             hit(celebration, dragon, top, 200, 140);
             hit(celebration, dragon, finalHit, 60, 100);
+            assertTrue(raffle.run(dragon, "ender-dragon", rarity -> fail("Unexpected regular raffle")));
             celebration.onEgg(egg);
             assertTrue(egg.isCancelled());
             assertEquals("COMPLETED", celebration.status());
@@ -84,7 +102,10 @@ class DragonCelebrationTest {
             egg.setCancelled(false);
             reloaded.onEgg(egg);
             assertTrue(egg.isCancelled());
-            assertNull(new BossRaffle(plugin, mock(PlayerStats.class)).activeEvent("ender-dragon"));
+            var reloadedRaffle = new BossRaffle(plugin, mock(PlayerStats.class));
+            when(plugin.getBossRaffle()).thenReturn(reloadedRaffle);
+            assertNull(reloadedRaffle.activeEvent("ender-dragon"));
+            assertTrue(reloadedRaffle.run(dragon, "ender-dragon", rarity -> fail("Duplicate death generated gear")));
             verify(world).spawn(any(Location.class), eq(Firework.class), any(Consumer.class));
 
             var saved = YamlConfiguration.loadConfiguration(directory.resolve("dragon-celebration.yml").toFile());
@@ -93,9 +114,19 @@ class DragonCelebrationTest {
             assertEquals("Fern", saved.getString("award.final-hit"));
             assertFalse(saved.getBoolean("award.delivered"));
             assertEquals(2, messages.size());
-            verify(bonuses).awardFinalHitGear(finalHit.getUniqueId());
-            assertTrue(PlainTextComponentSerializer.plainText().serialize(messages.get(0)).contains("Oak"));
-            assertTrue(PlainTextComponentSerializer.plainText().serialize(messages.get(1)).contains("Final blow: Fern"));
+            verify(top.getInventory()).addItem(gear);
+            verify(finalHit.getInventory(), times(2)).addItem(gear);
+            var rolls = org.mockito.ArgumentCaptor.forClass(Rarity.class);
+            verify(forge, times(3)).buildEventGear(rolls.capture());
+            assertTrue(rolls.getAllValues().stream().allMatch(rarity -> rarity == Rarity.HERO || rarity == Rarity.LEGENDARY));
+            var plain = PlainTextComponentSerializer.plainText();
+            assertTrue(plain.serialize(messages.get(0)).contains("Oak dealt the most damage and earned the Dragon Egg."));
+            assertTrue(plain.serialize(messages.get(1)).contains("Final blow: Fern earned an extra Hero or Legendary gear piece."));
+            for (Component message : messages) {
+                String formatted = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().serialize(message);
+                assertTrue(formatted.contains("friendlyoaks:funciones"));
+                assertFalse(formatted.contains("<bold>"));
+            }
 
             var rocket = mock(Firework.class);
             var tags = mock(PersistentDataContainer.class);
