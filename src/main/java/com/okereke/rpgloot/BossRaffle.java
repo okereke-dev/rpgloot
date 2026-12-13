@@ -447,6 +447,10 @@ public final class BossRaffle implements Listener {
         }
         tags.resolver(Placeholder.component("item", itemName.hoverEvent(prize.item().asHoverEvent())));
         tags.resolver(Placeholder.styling("rarity_color", prize.rarity().getColor()));
+        Component rarityTag = prize.artifact() != null ? RarityTags.artifactBadge() : RarityTags.badge(prize.rarity());
+        if (rarityTag == null) rarityTag = Component.text(prize.artifact() != null ? "Artifact" : prize.rarity().getDisplayName(),
+                prize.artifact() != null ? RarityTags.artifactColor() : prize.rarity().getColor());
+        tags.resolver(Placeholder.component("rarity_tag", rarityTag));
         return MiniMessage.miniMessage().deserialize(template, tags.build());
     }
 

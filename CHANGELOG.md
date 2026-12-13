@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0] — 2026-12-13
+
+### Added
+- **Rarity tags** (`rarity-tags`, off by default): each rarity (and artifacts) can show as a badge glyph from a resource-pack font instead of the plain word — in the item's rarity line and in drop announcements. The glyph is written with its font directly, so it does not depend on another plugin parsing tags inside items.
+- `rarity-tags.colors`: optional item-name colors per rarity and for artifacts (works with tags off too).
+- `<rarity_tag>` placeholder in raffle/event messages (badge, or the colored word when tags are off).
+- **Existing items restyle themselves** (`rarity-tags.update-existing-items`, default on) on join, inventory open and pickup: only the rarity line and name/set colors change, never stats or data.
+
 ## [0.16.0] — 2026-12-12
 
 ### Added

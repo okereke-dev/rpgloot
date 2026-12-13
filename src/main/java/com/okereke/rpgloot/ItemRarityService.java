@@ -129,7 +129,7 @@ public final class ItemRarityService {
         meta.displayName(Component.text(itemName, rarity.getColor()).decoration(TextDecoration.ITALIC, false));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text(rarity.getDisplayName(), rarity.getColor()).decoration(TextDecoration.ITALIC, false));
+        lore.add(RarityTags.loreLine(rarity));
         lore.add(Component.empty());
 
         if (type.isWeapon()) {
@@ -217,12 +217,12 @@ public final class ItemRarityService {
         meta.getPersistentDataContainer().set(Keys.WEAPON_NAME, PersistentDataType.STRING, artifact.getDisplayName());
         meta.getPersistentDataContainer().set(Keys.ARTIFACT_ID, PersistentDataType.STRING, artifact.name());
 
-        TextColor artifactColor = TextColor.color(0xB026FF);
+        TextColor artifactColor = RarityTags.artifactColor();
         meta.displayName(Component.text("✦ " + artifact.getDisplayName() + " ✦", artifactColor)
                 .decoration(TextDecoration.ITALIC, false));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text("Artifact", artifactColor).decoration(TextDecoration.ITALIC, false));
+        lore.add(RarityTags.artifactLoreLine());
         lore.add(Component.empty());
         for (String line : artifact.getFlavorText()) {
             lore.add(Component.text(line, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, true));

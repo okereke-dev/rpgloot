@@ -50,6 +50,28 @@ broadcast:
   # Visual particles only.
   firework: true
 
+# Rarity tags: show each rarity as a badge from your resource pack instead of the plain word
+# (item lore, drop announcements, <rarity_tag> in raffle messages). Needs a resource pack font
+# with one glyph per rarity — leave disabled if your server has no pack. Discord/console text
+# stays plain.
+rarity-tags:
+  enabled: false
+  # Font that holds the badges (e.g. a CraftEngine or ItemsAdder font) and the glyph of each rarity.
+  font: "minecraft:default"
+  glyphs:
+    common: ""
+    uncommon: ""
+    rare: ""
+    hero: ""
+    legendary: ""
+    artifact: ""
+  # Optional item-name colors (#RRGGBB) per rarity and for artifacts. Empty = built-in colors.
+  # Works even with enabled: false.
+  colors: {}
+  # Restyle items made by older versions when players join, open inventories or pick items up.
+  # Only the rarity line and name/set colors change — stats are never touched.
+  update-existing-items: true
+
 # Drop chance per rarity (%) — must add up to 100
 rarity-weights:
   common: 50

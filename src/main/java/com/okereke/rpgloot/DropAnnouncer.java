@@ -31,7 +31,7 @@ public final class DropAnnouncer {
         if (itemName == null) itemName = Component.text(item.getType().name());
 
         Component message = Component.text(finder.getName() + " found a ", NamedTextColor.GRAY)
-                .append(Component.text(rarity.getDisplayName() + " ", rarity.getColor()))
+                .append(RarityTags.inline(rarity))
                 .append(itemName)
                 .append(Component.text("!", NamedTextColor.GRAY));
 
