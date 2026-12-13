@@ -379,6 +379,13 @@ public final class LootListener implements Listener {
         return new BossRaffle.Prize(item, rarity, null);
     }
 
+    BossRaffle.Prize buildEventGear(Rarity rarity) {
+        List<org.bukkit.Material> pool = random.nextBoolean() ? ItemPools.ARMOR : ItemPools.WEAPONS;
+        ItemStack item = new ItemStack(pool.get(random.nextInt(pool.size())));
+        rarityService.applyRarity(item, rarity);
+        return new BossRaffle.Prize(item, rarity, null);
+    }
+
     private List<org.bukkit.Material> getBossWeaponPool(LivingEntity entity) {
         // Elder Guardian is mid-game — cap at diamond
         if (entity instanceof ElderGuardian) return ItemPools.WEAPONS_T3;

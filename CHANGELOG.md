@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.1
+
+- The Dragon’s Wake can award the Dragon Egg to the top damage dealer, announce the final blow and launch one harmless firework. The persisted result closes the event early.
+- Timed dragon events can award each eligible fighter one randomly selected Hero or Legendary weapon or armor piece.
+
 ## [0.17.0] — 2026-12-13
 
 ### Added

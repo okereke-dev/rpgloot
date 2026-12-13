@@ -471,6 +471,15 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 }
                 String id = args[1];
                 String action = args.length >= 3 ? args[2].toLowerCase() : "status";
+                if (id.equals(DragonCelebration.EVENT)) {
+                    DragonCelebration wake = ((RPGLootPlugin) plugin).getDragonCelebration();
+                    if (!action.equals("status")) {
+                        sender.sendMessage(err("The Dragon’s Wake follows its configured window."));
+                    } else {
+                        sender.sendMessage(Component.text("The Dragon’s Wake: " + wake.status(), NamedTextColor.GOLD));
+                    }
+                    return true;
+                }
                 switch (action) {
                     case "on", "start" -> {
                         if (!prep.setManualState(id, true)) {

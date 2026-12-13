@@ -144,6 +144,20 @@ public final class BossRaffle implements Listener {
             }
         }
 
+        if (ev != null && ev.getBoolean("random-gear-per-fighter")) {
+            data.set("events-raffles." + eventId, data.getInt("events-raffles." + eventId, 0) + 1);
+            data.set("cooldowns." + bossKey, System.currentTimeMillis());
+            giveEventRewards(eventId, ev, participants);
+            for (Player fighter : participants) {
+                Rarity rolled = random.nextBoolean() ? Rarity.HERO : Rarity.LEGENDARY;
+                Prize gear = plugin.getLootListener().buildEventGear(rolled);
+                deliverItem(fighter, gear.item());
+                if (rolled == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(fighter);
+            }
+            log(bossKey, eventId, killerName, participants, null, null);
+            return true;
+        }
+
         Rarity rarity = ev != null ? parseRarity(ev.getString("rarity", "LEGENDARY"), Rarity.LEGENDARY)
                                    : pickWeighted(cfg.getConfigurationSection("rarity-weights"));
         Prize prize = prizeFor.apply(rarity);
@@ -209,6 +223,8 @@ public final class BossRaffle implements Listener {
         if (events == null) return null;
         Instant now = Instant.now();
         for (String id : events.getKeys(false)) {
+            if (id.equals(DragonCelebration.EVENT) && plugin.getDragonCelebration() != null
+                    && plugin.getDragonCelebration().completed()) continue;
             ConfigurationSection ev = events.getConfigurationSection(id);
             if (ev == null || !ev.getBoolean("enabled", true)) continue;
             if (!bossKey.equals(ev.getString("boss", "ender-dragon"))) continue;

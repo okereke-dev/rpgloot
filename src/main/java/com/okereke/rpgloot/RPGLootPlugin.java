@@ -15,6 +15,7 @@ public class RPGLootPlugin extends JavaPlugin {
     private SetListener setListener;
     private ChestLootDebug chestLootDebug;
     private BossRaffle bossRaffle;
+    private DragonCelebration dragonCelebration;
     private PrepEventManager prepEventManager;
     private boolean worldGuardActive;
 
@@ -67,6 +68,8 @@ public class RPGLootPlugin extends JavaPlugin {
         structureLootListener.setChestDebug(chestLootDebug);
 
         bossRaffle            = new BossRaffle(this, playerStats);
+        dragonCelebration     = new DragonCelebration(this);
+        getServer().getPluginManager().registerEvents(dragonCelebration, this);
         prepEventManager      = new PrepEventManager(this);
         lootListener.setRaffle(bossRaffle);
         lootListener.setPrepEvents(prepEventManager);
@@ -126,6 +129,7 @@ public class RPGLootPlugin extends JavaPlugin {
     public SetTracker getSetTracker()           { return setTracker; }
     public PlayerStats getPlayerStats()         { return playerStats; }
     public LootListener getLootListener()       { return lootListener; }
+    DragonCelebration getDragonCelebration() { return dragonCelebration; }
     public BossRaffle getBossRaffle()           { return bossRaffle; }
     public PrepEventManager getPrepEvents()     { return prepEventManager; }
     public ChestLootDebug getChestLootDebug()   { return chestLootDebug; }
