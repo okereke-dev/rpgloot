@@ -126,6 +126,7 @@ class DragonCelebrationTest {
                 String formatted = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().serialize(message);
                 assertTrue(formatted.contains("friendlyoaks:funciones"));
                 assertFalse(formatted.contains("<bold>"));
+                assertIconFontOnlyOnGlyph(message, null);
             }
 
             var rocket = mock(Firework.class);
@@ -179,6 +180,16 @@ class DragonCelebrationTest {
             verify(forge, times(2)).buildEventGear(rolls.capture());
             assertTrue(rolls.getAllValues().stream().allMatch(rarity -> rarity == Rarity.HERO || rarity == Rarity.LEGENDARY));
         }
+    }
+
+    private void assertIconFontOnlyOnGlyph(Component component, net.kyori.adventure.key.Key inheritedFont) {
+        var font = component.font() == null ? inheritedFont : component.font();
+        if (net.kyori.adventure.key.Key.key("friendlyoaks:funciones").equals(font)
+                && component instanceof net.kyori.adventure.text.TextComponent text
+                && !text.content().isEmpty()) {
+            assertTrue(text.content().equals("\uf389") || text.content().equals("\uf38f"), text.content());
+        }
+        component.children().forEach(child -> assertIconFontOnlyOnGlyph(child, font));
     }
 
     private RPGLootPlugin plugin(YamlConfiguration config) {
