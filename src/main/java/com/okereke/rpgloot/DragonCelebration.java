@@ -85,12 +85,25 @@ final class DragonCelebration implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin, this::deliverPending, 20L, 100L);
     }
 
+    /** The Dragon Egg of the running week was already awarded. */
     boolean completed() {
-        return state.contains("award.winner");
+        if (!state.contains("award.winner")) return false;
+        String occurrence = occurrence();
+        // Old awards have no occurrence: they belong to the fixed window, key "dragons-wake".
+        return occurrence != null && occurrence.equals(state.getString("award.occurrence", EVENT));
+    }
+
+    /** Key of the running week (dragons-wake@2026-12-27), or null when the window is closed. */
+    private String occurrence() {
+        EventWindows.Window w = EventWindows.current(plugin.getConfig().getConfigurationSection("events." + EVENT),
+                EVENT, plugin.getLogger());
+        return w == null ? null : w.key();
     }
 
     String status() {
-        return completed() ? "COMPLETED" : windowOpen() ? "ACTIVE" : "INACTIVE";
+        String occurrence = occurrence();
+        String label = occurrence == null || !occurrence.contains("@") ? "" : " (" + occurrence + ")";
+        return (completed() ? "COMPLETED" : windowOpen() ? "ACTIVE" : "INACTIVE") + label;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -123,12 +136,11 @@ final class DragonCelebration implements Listener {
     public void onEgg(DragonEggFormEvent event) {
         World world = event.getBlock().getWorld();
         EnderDragon dragon = event.getDragonBattle().getEnderDragon();
-        if (completed()) {
-            if (dragon != null && dragon.getUniqueId().toString().equals(state.getString("award.dragon"))) {
-                event.setCancelled(true);
-            }
+        if (dragon != null && dragon.getUniqueId().toString().equals(state.getString("award.dragon"))) {
+            event.setCancelled(true); // the egg of an awarded dragon was already given
             return;
         }
+        if (completed() || !windowOpen()) return;
         Fight fight = fights.get(world.getUID());
         if (fight == null || !fight.lethal) return;
         if (dragon != null && !fight.dragon.equals(dragon.getUniqueId())) return;
@@ -137,6 +149,9 @@ final class DragonCelebration implements Listener {
 
         // Reserve the award before suppressing the vanilla egg or emitting any effects.
         Fighter winner = score.fighter();
+        archivePreviousAward();
+        state.set("award.occurrence", occurrence());
+        state.set("award.delivered", null);
         state.set("award.dragon", fight.dragon.toString());
         state.set("award.winner", winner.id().toString());
         state.set("award.name", winner.name());
@@ -185,13 +200,20 @@ final class DragonCelebration implements Listener {
     private boolean windowOpen() {
         var cfg = plugin.getConfig();
         if (!cfg.getBoolean(CONFIG + ".enabled") || !cfg.getBoolean("events." + EVENT + ".enabled", true)) return false;
-        Instant now = Instant.now();
-        try {
-            return !now.isBefore(java.time.OffsetDateTime.parse(cfg.getString("events." + EVENT + ".start", "")).toInstant())
-                    && now.isBefore(java.time.OffsetDateTime.parse(cfg.getString("events." + EVENT + ".end", "")).toInstant());
-        } catch (java.time.format.DateTimeParseException e) {
-            return false;
+        return occurrence() != null;
+    }
+
+    /** Keeps last week's award under history.<occurrence> before a new week's award replaces it. */
+    private void archivePreviousAward() {
+        var previous = state.getConfigurationSection("award");
+        if (previous == null) return;
+        String key = previous.getString("occurrence", EVENT).replace('.', '_');
+        if (!previous.getBoolean("delivered")) {
+            plugin.getLogger().warning("Dragon’s Wake: the egg of " + key + " for " + previous.getString("name")
+                    + " was never delivered; kept in history." + key);
         }
+        state.set("history." + key, previous.getValues(true));
+        state.set("award", null);
     }
 
     private void announce(String template, char icon, String name) {

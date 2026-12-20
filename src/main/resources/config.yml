@@ -273,9 +273,13 @@ boss-raffle:
 # The event's message/commands replace the boss-raffle ones. Times are ISO-8601 with offset.
 # max-raffles (default 1): how many boss kills count as the event; later kills in the window
 # use the normal boss-raffle (no event rewards, normal rarity). 0 = every kill.
+# calendar (0.18.0): id of an event in FriendlyOaksCore's events.yml. The window then comes from
+# Core every week, and max-raffles, rewards and the Dragon Egg count once per week. start/end are
+# only used when FriendlyOaksCore is missing.
 # Example:
 #   dragons-wake:
 #     enabled: true
+#     calendar: dragons-wake
 #     boss: ender-dragon
 #     start: "2026-12-13T16:00:00-05:00"
 #     end: "2026-12-13T23:00:00-05:00"

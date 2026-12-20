@@ -113,6 +113,8 @@ public final class BossRaffle implements Listener {
         List<Player> participants = participants(boss, cfg, hitters);
         String eventId = activeEvent(bossKey);
         ConfigurationSection ev = eventId == null ? null : plugin.getConfig().getConfigurationSection("events." + eventId);
+        // Data key of this occurrence: dragons-wake@2026-12-27 with the Core calendar, else the config id.
+        String eventKey = eventId == null ? null : occurrenceKey(eventId);
 
         if (participants.isEmpty()) {
             plugin.getLogger().info("Boss raffle (" + bossKey + "): nobody eligible, no prize.");
@@ -145,9 +147,9 @@ public final class BossRaffle implements Listener {
         }
 
         if (ev != null && ev.getBoolean("random-gear-per-fighter")) {
-            data.set("events-raffles." + eventId, data.getInt("events-raffles." + eventId, 0) + 1);
+            data.set("events-raffles." + eventKey, data.getInt("events-raffles." + eventKey, 0) + 1);
             data.set("cooldowns." + bossKey, System.currentTimeMillis());
-            giveEventRewards(eventId, ev, participants);
+            giveEventRewards(eventKey, ev, participants);
             for (Player fighter : participants) {
                 Prize gear = rollEventGear();
                 deliverItem(fighter, gear.item());
@@ -164,8 +166,8 @@ public final class BossRaffle implements Listener {
 
         // Event rewards first (everyone, once per event), then the prize, then the announcement.
         if (ev != null) {
-            data.set("events-raffles." + eventId, data.getInt("events-raffles." + eventId, 0) + 1);
-            giveEventRewards(eventId, ev, participants);
+            data.set("events-raffles." + eventKey, data.getInt("events-raffles." + eventKey, 0) + 1);
+            giveEventRewards(eventKey, ev, participants);
         }
         data.set("cooldowns." + bossKey, System.currentTimeMillis());
         deliverItem(winner, prize.item());
@@ -227,15 +229,20 @@ public final class BossRaffle implements Listener {
             ConfigurationSection ev = events.getConfigurationSection(id);
             if (ev == null || !ev.getBoolean("enabled", true)) continue;
             if (!bossKey.equals(ev.getString("boss", "ender-dragon"))) continue;
-            Instant start = parseTime(ev.getString("start"), id);
-            Instant end = parseTime(ev.getString("end"), id);
-            if (start == null || end == null) continue;
-            if (now.isBefore(start) || !now.isBefore(end)) continue;
+            EventWindows.Window window = EventWindows.current(ev, id, plugin.getLogger());
+            if (window == null) continue;
             int max = ev.getInt("max-raffles", 1);
-            if (max > 0 && data.getInt("events-raffles." + id, 0) >= max) continue; // event already won
+            if (max > 0 && data.getInt("events-raffles." + window.key(), 0) >= max) continue; // this week already won
             return id;
         }
         return null;
+    }
+
+    /** The data key of the running occurrence of events.<id>; the id itself without a Core calendar. */
+    String occurrenceKey(String eventId) {
+        EventWindows.Window w = EventWindows.current(
+                plugin.getConfig().getConfigurationSection("events." + eventId), eventId, plugin.getLogger());
+        return w == null ? eventId : w.key();
     }
 
     private void giveEventRewards(String eventId, ConfigurationSection ev, List<Player> participants) {
@@ -438,16 +445,6 @@ public final class BossRaffle implements Listener {
         } catch (IllegalArgumentException e) {
             plugin.getLogger().warning("Invalid rarity '" + raw + "' in boss raffle config");
             return fallback;
-        }
-    }
-
-    private Instant parseTime(String raw, String eventId) {
-        if (raw == null || raw.isBlank()) return null;
-        try {
-            return OffsetDateTime.parse(raw.trim()).toInstant();
-        } catch (DateTimeParseException e) {
-            plugin.getLogger().warning("Invalid time '" + raw + "' in events." + eventId + " (use e.g. 2026-12-13T16:00:00-05:00)");
-            return null;
         }
     }
 
