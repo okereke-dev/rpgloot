@@ -24,6 +24,38 @@ public final class ParticleEffects {
         spawn(loc, 3, 0.15, 0.1, 0.15, 0, red, "DUST", "REDSTONE");
     }
 
+    public static void poisonTick(LivingEntity target) {
+        Location loc = target.getLocation().add(0, target.getHeight() * 0.7, 0);
+        spawn(loc, 4, 0.2, 0.2, 0.2, 0, new Particle.DustOptions(Color.fromRGB(90, 170, 40), 1.1f), "DUST", "REDSTONE");
+    }
+
+    public static void frost(LivingEntity target) {
+        Location loc = target.getLocation().add(0, target.getHeight() * 0.6, 0);
+        spawn(loc, 6, 0.3, 0.3, 0.3, 0.01, null, "SNOWFLAKE");
+    }
+
+    public static void regen(LivingEntity target) {
+        spawn(target.getLocation().add(0, target.getHeight() + 0.2, 0), 2, 0.25, 0.1, 0.25, 0, null, "HEART");
+    }
+
+    public static void shieldHit(LivingEntity target) {
+        Location loc = target.getLocation().add(0, target.getHeight() * 0.5, 0);
+        spawn(loc, 10, 0.45, 0.5, 0.45, 0.02, new Particle.DustOptions(Color.fromRGB(200, 200, 255), 1.0f), "DUST", "REDSTONE");
+    }
+
+    public static void shadow(LivingEntity target) {
+        spawn(target.getLocation().add(0, 1, 0), 20, 0.3, 0.6, 0.3, 0.02, null, "LARGE_SMOKE", "SMOKE_LARGE");
+    }
+
+    public static void fuse(Location loc) {
+        spawn(loc.clone().add(0, 0.6, 0), 6, 0.25, 0.3, 0.25, 0.01, null, "SMOKE", "SMOKE_NORMAL");
+        spawn(loc.clone().add(0, 0.6, 0), 2, 0.2, 0.2, 0.2, 0.0, null, "FLAME");
+    }
+
+    public static void burst(Location loc) {
+        spawn(loc.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0, null, "EXPLOSION", "EXPLOSION_LARGE");
+    }
+
     public static void lifesteal(Player player) {
         Location loc = player.getLocation().add(0, 1.2, 0);
         spawn(loc, 3, 0.3, 0.2, 0.3, 0, null, "HEART");

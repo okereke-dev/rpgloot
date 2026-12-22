@@ -356,6 +356,7 @@ public final class ItemRarityService {
     private List<RolledStat> rollBonusStats(Rarity rarity, WeaponType type) {
         List<RolledStat> result = new ArrayList<>();
         List<BonusStat> pool = new ArrayList<>(type.getBonusPool());
+        pool.removeIf(stat -> !rollable(balanceConfig.getStatRange(stat, rarity)));
         int count = Math.min(rarity.getBonusStatCount(), pool.size());
         for (int i = 0; i < count; i++) {
             BonusStat chosen = pool.remove(random.nextInt(pool.size()));
@@ -363,6 +364,11 @@ public final class ItemRarityService {
             result.add(new RolledStat(chosen, randomBetween(range[0], range[1])));
         }
         return result;
+    }
+
+    /** A stat whose range is {0, 0} at a rarity never rolls there (Volatile below Hero...). */
+    static boolean rollable(double[] range) {
+        return range != null && range.length == 2 && range[1] > 0;
     }
 
     private String serializeStats(List<RolledStat> stats) {

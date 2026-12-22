@@ -81,9 +81,15 @@ public class RPGLootPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MobEquipListener(this, rarityService, lootListener), this);
         statusEffects = new StatusEffects(this);
         getServer().getPluginManager().registerEvents(new CombatListener(this, rarityService, setTracker), this);
+        getServer().getPluginManager().registerEvents(new ArmorStates(this, rarityService), this);
         if (getServer().getPluginManager().isPluginEnabled("MythicMobs")) {
-            getServer().getPluginManager().registerEvents(new MythicStates(), this);
-            getLogger().info("MythicMobs found: fostate mechanic available.");
+            java.util.function.Predicate<org.bukkit.Location> unclaimed = loc -> true;
+            if (getServer().getPluginManager().isPluginEnabled("Lands")) {
+                LandsClaims claims = new LandsClaims(this);
+                unclaimed = claims::unclaimed;
+            }
+            getServer().getPluginManager().registerEvents(new MythicStates(unclaimed), this);
+            getLogger().info("MythicMobs found: fostate mechanic and fo_unclaimed condition available.");
         }
         getServer().getPluginManager().registerEvents(new ProjectileListener(this, rarityService), this);
         getServer().getPluginManager().registerEvents(structureLootListener, this);

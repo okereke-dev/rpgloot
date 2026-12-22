@@ -5,7 +5,7 @@
 
     <groupId>com.okereke</groupId>
     <artifactId>rpgloot</artifactId>
-    <version>0.19.0</version>
+    <version>0.20.0</version>
     <packaging>jar</packaging>
 
     <properties>
@@ -51,6 +51,8 @@
             <version>7.0.17</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Lands (LandsClaims, optional): compiled against the Lands jar from the server's
+             plugins folder (Lands-9.3.0.jar), as RPGFarm does; its JitPack API was not verified. -->
         <dependency>
             <groupId>io.lumine</groupId>
             <artifactId>Mythic-Dist</artifactId>

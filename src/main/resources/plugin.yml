@@ -1,10 +1,10 @@
 name: RPGLoot
-version: '0.19.0'
+version: '0.20.0'
 main: com.okereke.rpgloot.RPGLootPlugin
 api-version: '26.3'
 author: Okereke
 description: RPG rarity system for weapons, armor and tools with randomized mob drops (Common to Legendary)
-softdepend: [PlaceholderAPI, WorldGuard, MythicMobs]
+softdepend: [PlaceholderAPI, WorldGuard, MythicMobs, Lands]
 
 commands:
   rpgloot:

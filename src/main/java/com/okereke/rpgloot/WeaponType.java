@@ -12,19 +12,22 @@ public enum WeaponType {
     SWORD(
             EnumSet.of(Material.WOODEN_SWORD, Material.STONE_SWORD, Material.COPPER_SWORD, Material.IRON_SWORD,
                     Material.GOLDEN_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD),
-            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING),
+            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING,
+                    BonusStat.POISON_CHANCE, BonusStat.FROST_CHANCE, BonusStat.VOLATILE),
             Category.WEAPON
     ),
     AXE(
             EnumSet.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.COPPER_AXE, Material.IRON_AXE,
                     Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE),
-            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING),
+            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING,
+                    BonusStat.POISON_CHANCE, BonusStat.FROST_CHANCE, BonusStat.VOLATILE),
             Category.WEAPON
     ),
     SPEAR(
             EnumSet.of(Material.WOODEN_SPEAR, Material.STONE_SPEAR, Material.COPPER_SPEAR,
                     Material.IRON_SPEAR, Material.GOLDEN_SPEAR, Material.DIAMOND_SPEAR, Material.NETHERITE_SPEAR),
-            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING),
+            EnumSet.of(BonusStat.LIFESTEAL, BonusStat.CRIT_CHANCE, BonusStat.KNOCKBACK_BOOST, BonusStat.BLEEDING,
+                    BonusStat.POISON_CHANCE, BonusStat.FROST_CHANCE, BonusStat.VOLATILE),
             Category.WEAPON
     ),
     TRIDENT(
@@ -52,25 +55,29 @@ public enum WeaponType {
     HELMET(
             EnumSet.of(Material.LEATHER_HELMET, Material.CHAINMAIL_HELMET, Material.COPPER_HELMET, Material.IRON_HELMET,
                     Material.GOLDEN_HELMET, Material.DIAMOND_HELMET, Material.NETHERITE_HELMET),
-            EnumSet.of(BonusStat.THORNS_CHANCE, BonusStat.NIGHT_VISION_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE),
+            EnumSet.of(BonusStat.THORNS_CHANCE, BonusStat.NIGHT_VISION_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE,
+                    BonusStat.GUARD),
             Category.ARMOR
     ),
     CHESTPLATE(
             EnumSet.of(Material.LEATHER_CHESTPLATE, Material.CHAINMAIL_CHESTPLATE, Material.COPPER_CHESTPLATE, Material.IRON_CHESTPLATE,
                     Material.GOLDEN_CHESTPLATE, Material.DIAMOND_CHESTPLATE, Material.NETHERITE_CHESTPLATE),
-            EnumSet.of(BonusStat.DAMAGE_REDUCTION, BonusStat.THORNS_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE),
+            EnumSet.of(BonusStat.DAMAGE_REDUCTION, BonusStat.THORNS_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE,
+                    BonusStat.GUARD, BonusStat.REGENERATION),
             Category.ARMOR
     ),
     LEGGINGS(
             EnumSet.of(Material.LEATHER_LEGGINGS, Material.CHAINMAIL_LEGGINGS, Material.COPPER_LEGGINGS, Material.IRON_LEGGINGS,
                     Material.GOLDEN_LEGGINGS, Material.DIAMOND_LEGGINGS, Material.NETHERITE_LEGGINGS),
-            EnumSet.of(BonusStat.SPEED_BOOST, BonusStat.DODGE_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DAMAGE_REDUCTION),
+            EnumSet.of(BonusStat.SPEED_BOOST, BonusStat.DODGE_CHANCE, BonusStat.HEALTH_BOOST, BonusStat.DAMAGE_REDUCTION,
+                    BonusStat.REGENERATION, BonusStat.SHADOWSTEP),
             Category.ARMOR
     ),
     BOOTS(
             EnumSet.of(Material.LEATHER_BOOTS, Material.CHAINMAIL_BOOTS, Material.COPPER_BOOTS, Material.IRON_BOOTS,
                     Material.GOLDEN_BOOTS, Material.DIAMOND_BOOTS, Material.NETHERITE_BOOTS),
-            EnumSet.of(BonusStat.FALL_REDUCTION, BonusStat.SPEED_BOOST, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE),
+            EnumSet.of(BonusStat.FALL_REDUCTION, BonusStat.SPEED_BOOST, BonusStat.HEALTH_BOOST, BonusStat.DODGE_CHANCE,
+                    BonusStat.SHADOWSTEP),
             Category.ARMOR
     ),
 

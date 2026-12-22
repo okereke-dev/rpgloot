@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class DamageNumbers {
 
-    public enum Type { NORMAL, CRIT, BLEED, HEAL, SMASH }
+    public enum Type { NORMAL, CRIT, BLEED, HEAL, SMASH, POISON, FROST, SHIELD }
 
     private static final Set<UUID> active = ConcurrentHashMap.newKeySet();
 
@@ -100,6 +100,9 @@ public final class DamageNumbers {
             case BLEED -> Component.text(n,         TextColor.color(180, 0, 0));
             case HEAL  -> Component.text("♥ +" + n, NamedTextColor.GREEN);
             case SMASH -> Component.text(n,         TextColor.color(220, 120, 0));
+            case POISON -> Component.text(n,        TextColor.color(90, 170, 40));
+            case FROST -> Component.text(n,         TextColor.color(140, 210, 255));
+            case SHIELD -> Component.text("◆ " + n, TextColor.color(200, 200, 255));
             default    -> Component.text(n,         NamedTextColor.WHITE);
         };
     }

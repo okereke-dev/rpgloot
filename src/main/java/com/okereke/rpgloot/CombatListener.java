@@ -27,6 +27,7 @@ public final class CombatListener implements Listener {
     // Hard caps to prevent item + set stat stacking from becoming overpowered
     private static final double MAX_CRIT_PCT    = 35.0;
     private static final double MAX_BLEED_PCT   = 60.0;
+    private static final double MAX_STATE_PCT   = 40.0;
 
     private final RPGLootPlugin plugin;
     private final ItemRarityService rarityService;
@@ -94,6 +95,18 @@ public final class CombatListener implements Listener {
                     double tickDamage = VanillaStats.baseDamage(weapon.getType()) * bleedTickFactor(rarity);
                     StatusEffects.get().bleed(target, player, tickDamage, bleedDuration(rarity));
                 }
+                case POISON_CHANCE -> {
+                    if (random.nextDouble() * 100.0 > Math.min(rolled.value(), MAX_STATE_PCT)) break;
+                    Rarity rarity = rarityService.getRarity(weapon);
+                    double tickDamage = VanillaStats.baseDamage(weapon.getType()) * bleedTickFactor(rarity) * 0.8;
+                    StatusEffects.get().poison(target, player, tickDamage, 4);
+                }
+                case FROST_CHANCE -> {
+                    if (random.nextDouble() * 100.0 > Math.min(rolled.value(), MAX_STATE_PCT)) break;
+                    Rarity rarity = rarityService.getRarity(weapon);
+                    boolean strong = rarity == Rarity.HERO || rarity == Rarity.LEGENDARY;
+                    StatusEffects.get().frost(target, strong ? 3 : 2, strong ? 1 : 0);
+                }
                 case RIPTIDE_SPEED -> {
                     if (player.isInWater() || player.isInRain()) {
                         Vector boost = player.getLocation().getDirection().multiply(rolled.value() / 100.0);
@@ -141,6 +154,24 @@ public final class CombatListener implements Listener {
                 isCrit ? DamageNumbers.Type.CRIT : DamageNumbers.Type.NORMAL);
         if (isCrit) {
             ParticleEffects.crit(target.getLocation().add(0, target.getHeight() * 0.5, 0));
+        }
+    }
+
+    /** Volatile: a kill with a Volatile weapon may make the victim burst and hurt hostile mobs nearby. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onKill(org.bukkit.event.entity.EntityDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        Player killer = victim.getKiller();
+        if (killer == null || !(victim instanceof org.bukkit.entity.Monster)) return;
+        if (StatusEffects.wasBurstVictim(victim)) return; // no chain reactions
+        ItemStack weapon = killer.getInventory().getItemInMainHand();
+        for (RolledStat rolled : rarityService.getBonusStats(weapon)) {
+            if (rolled.stat() != BonusStat.VOLATILE) continue;
+            if (random.nextDouble() * 100.0 > Math.min(rolled.value(), MAX_STATE_PCT)) return;
+            var max = victim.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+            double damage = StatusEffects.burstDamage(max != null ? max.getValue() : 20.0);
+            StatusEffects.get().burst(victim.getLocation(), killer, 3.0, damage, 0, false);
+            return;
         }
     }
 

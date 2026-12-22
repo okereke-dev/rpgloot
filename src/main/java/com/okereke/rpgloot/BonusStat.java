@@ -43,7 +43,16 @@ public enum BonusStat {
     AUTO_SMELT_CHANCE("Auto-Smelt", "%", new double[]{10, 20}, new double[]{20, 30}, new double[]{30, 40}, new double[]{40, 50}),
     REPLANT_CHANCE("Replant", "%", new double[]{15, 25}, new double[]{25, 35}, new double[]{35, 48}, new double[]{48, 60}),
     LUCK_BOOST("Luck", " pts", new double[]{1, 1}, new double[]{1, 2}, new double[]{2, 3}, new double[]{3, 4}),
-    DOUBLE_CATCH_CHANCE("Double Catch", "%", new double[]{10, 20}, new double[]{20, 35}, new double[]{35, 50}, new double[]{50, 65});
+    DOUBLE_CATCH_CHANCE("Double Catch", "%", new double[]{10, 20}, new double[]{20, 35}, new double[]{35, 50}, new double[]{50, 65}),
+
+    // ── States shared with MythicMobs mobs (StatusEffects) ───────────────
+    // A {0, 0} range means the stat never rolls at that rarity.
+    POISON_CHANCE("Poison", "%", new double[]{10, 15}, new double[]{15, 22}, new double[]{22, 30}, new double[]{30, 38}),
+    FROST_CHANCE("Frost", "%", new double[]{10, 15}, new double[]{15, 22}, new double[]{22, 30}, new double[]{30, 38}),
+    VOLATILE("Volatile", "%", new double[]{0, 0}, new double[]{0, 0}, new double[]{15, 25}, new double[]{25, 35}),
+    REGENERATION("Regeneration", " hp/5s", new double[]{0.3, 0.5}, new double[]{0.5, 0.8}, new double[]{0.8, 1.2}, new double[]{1.2, 1.6}),
+    GUARD("Guard", " hp", new double[]{1, 2}, new double[]{2, 3}, new double[]{3, 4}, new double[]{4, 5}),
+    SHADOWSTEP("Shadowstep", "s", new double[]{0, 0}, new double[]{2, 2.5}, new double[]{2.5, 3.5}, new double[]{3, 4.5});
 
     private final String label;
     private final String unit;

@@ -348,3 +348,10 @@ bonus-stat-ranges:
   REPLANT_CHANCE:     { uncommon: [15,25], rare: [25,35], hero: [35,48], legendary: [48,60] }
   LUCK_BOOST:         { uncommon: [1,1],   rare: [1,2],   hero: [2,3],   legendary: [3,4] }
   DOUBLE_CATCH_CHANCE: { uncommon: [10,20], rare: [20,35], hero: [35,50], legendary: [50,65] }
+  # ── States shared with MythicMobs mobs ([0,0] = never rolls at that rarity) ──
+  POISON_CHANCE:      { uncommon: [10,15], rare: [15,22], hero: [22,30], legendary: [30,38] }
+  FROST_CHANCE:       { uncommon: [10,15], rare: [15,22], hero: [22,30], legendary: [30,38] }
+  VOLATILE:           { uncommon: [0,0],   rare: [0,0],   hero: [15,25], legendary: [25,35] }
+  REGENERATION:       { uncommon: [0.3,0.5], rare: [0.5,0.8], hero: [0.8,1.2], legendary: [1.2,1.6] }
+  GUARD:              { uncommon: [1,2],   rare: [2,3],   hero: [3,4],   legendary: [4,5] }
+  SHADOWSTEP:         { uncommon: [0,0],   rare: [2,2.5], hero: [2.5,3.5], legendary: [3,4.5] }
