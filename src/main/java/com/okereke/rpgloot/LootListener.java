@@ -278,7 +278,7 @@ public final class LootListener implements Listener {
         if (random.nextDouble() > rule.chance()) return;
         int gear = Math.max(rule.gearTier(), getMobTier(entity));
         for (int i = 0; i < rule.items(); i++) {
-            Rarity rarity = roller.rollWithRange(rule.min(), rule.max());
+            Rarity rarity = rule.hasWeights() ? rule.roll(random) : roller.rollWithRange(rule.min(), rule.max());
             ItemStack item = rollDropItem(entity, gear, rarity);
             event.getDrops().add(item);
             announcer.announce(killer, item, rarity);

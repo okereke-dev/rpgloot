@@ -360,6 +360,8 @@ bonus-stat-ranges:
 # A mob's tier comes from FOTier in its MythicMobs file: 1 variant, 2 elite,
 # 3 wandering mini-boss, 4 event boss. Custom mobs never use the vanilla rules above.
 # Still needs a player kill, the rpgloot.drops permission and drops allowed there.
+# Every tier can drop Common and Uncommon: stronger mobs drop more often and lean to the
+# higher rarities with their own rarity-weights. Without them, the global weights apply.
 mythic-tiers:
   '1':
     chance: 0.15
@@ -369,22 +371,25 @@ mythic-tiers:
     items: 1
   '2':
     chance: 0.30
-    min-rarity: UNCOMMON
+    min-rarity: COMMON
     max-rarity: HERO
     gear-tier: 2
     items: 1
+    rarity-weights: {common: 50, uncommon: 30, rare: 15, hero: 5, legendary: 0}
   '3':
     chance: 1.0
-    min-rarity: RARE
+    min-rarity: COMMON
     max-rarity: HERO
     gear-tier: 3
     items: 1
+    rarity-weights: {common: 32, uncommon: 31, rare: 24, hero: 13, legendary: 0}
   '4':
     chance: 1.0
-    min-rarity: HERO
+    min-rarity: COMMON
     max-rarity: LEGENDARY
     gear-tier: 3
     items: 2
+    rarity-weights: {common: 15, uncommon: 20, rare: 25, hero: 25, legendary: 15}
 
 # Tier 4 down: message for everyone (MiniMessage) and console commands, e.g. a Discord alert.
 # Placeholders: {player} {boss}
