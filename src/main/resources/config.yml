@@ -355,3 +355,63 @@ bonus-stat-ranges:
   REGENERATION:       { uncommon: [0.3,0.5], rare: [0.5,0.8], hero: [0.8,1.2], legendary: [1.2,1.6] }
   GUARD:              { uncommon: [1,2],   rare: [2,3],   hero: [3,4],   legendary: [4,5] }
   SHADOWSTEP:         { uncommon: [0,0],   rare: [2,2.5], hero: [2.5,3.5], legendary: [3,4.5] }
+
+# ── Friendly Oaks custom mobs (MythicMobs) ──────────────────────────────
+# A mob's tier comes from FOTier in its MythicMobs file: 1 variant, 2 elite,
+# 3 wandering mini-boss, 4 event boss. Custom mobs never use the vanilla rules above.
+# Still needs a player kill, the rpgloot.drops permission and drops allowed there.
+mythic-tiers:
+  '1':
+    chance: 0.15
+    min-rarity: COMMON
+    max-rarity: RARE
+    gear-tier: 1
+    items: 1
+  '2':
+    chance: 0.30
+    min-rarity: UNCOMMON
+    max-rarity: HERO
+    gear-tier: 2
+    items: 1
+  '3':
+    chance: 1.0
+    min-rarity: RARE
+    max-rarity: HERO
+    gear-tier: 3
+    items: 1
+  '4':
+    chance: 1.0
+    min-rarity: HERO
+    max-rarity: LEGENDARY
+    gear-tier: 3
+    items: 2
+
+# Tier 4 down: message for everyone (MiniMessage) and console commands, e.g. a Discord alert.
+# Placeholders: {player} {boss}
+event-boss:
+  broadcast: "<#F3C93F>⚔</#F3C93F> <#8FD16A>{player}</#8FD16A> <#E8E2D0>defeated</#E8E2D0> <#E05A4F>{boss}</#E05A4F><#E8E2D0>!</#E8E2D0>"
+  on-kill-commands: []
+
+# Wandering mini-bosses near active players (needs MythicMobs). Admin: /rpgloot director
+director:
+  enabled: false
+  interval-seconds: 300
+  chance: 0.15
+  night-multiplier: 1.6
+  afk-seconds: 180
+  min-active-minutes: 10
+  cooldown-minutes-min: 30
+  cooldown-minutes-max: 60
+  min-distance: 20
+  max-distance: 40
+  spacing: 96
+  max-active: 3
+  idle-despawn-minutes: 5
+  leash-distance: 80
+  max-level: 30
+  warning: "<#9A8FB5>You feel something watching you…</#9A8FB5>"
+  mobs:
+    world: [BrambleMatriarch, GraveColossus, DuskReaper]
+    world_nether: [CinderTyrant]
+  event-boss: RotwoodKing
+  event-boss-min-level: 5

@@ -7,13 +7,16 @@ import io.lumine.mythic.api.skills.ITargetedEntitySkill;
 import io.lumine.mythic.api.skills.SkillMetadata;
 import io.lumine.mythic.api.skills.SkillResult;
 import io.lumine.mythic.api.skills.ThreadSafetyLevel;
+import io.lumine.mythic.api.skills.conditions.IEntityCondition;
 import io.lumine.mythic.api.skills.conditions.ILocationCondition;
 import io.lumine.mythic.bukkit.BukkitAdapter;
 import io.lumine.mythic.bukkit.events.MythicConditionLoadEvent;
 import io.lumine.mythic.bukkit.events.MythicMechanicLoadEvent;
+import io.lumine.mythic.bukkit.events.MythicMobSpawnEvent;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import org.bukkit.Location;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -35,6 +38,11 @@ import org.bukkit.event.Listener;
  * </pre>
  *
  * <p>Condition {@code fo_unclaimed}: true outside Lands claims (always true without Lands).
+ *
+ * <p>Condition {@code fo_hostile}: true for hostile mobs. In a {@code REPLACE} random spawn it is
+ * checked against the mob being replaced, so animals, bats and squid are never swapped.
+ *
+ * <p>On spawn, the mob's {@code FOTier} (1–4, default 1) and level are stored with {@link MobTiers}.
  */
 public final class MythicStates implements Listener {
 
@@ -55,7 +63,16 @@ public final class MythicStates implements Listener {
     public void onConditionLoad(MythicConditionLoadEvent event) {
         if (event.getConditionName().equalsIgnoreCase("fo_unclaimed")) {
             event.register((ILocationCondition) loc -> unclaimed.test(BukkitAdapter.adapt(loc)));
+        } else if (event.getConditionName().equalsIgnoreCase("fo_hostile")) {
+            event.register((IEntityCondition) entity -> BukkitAdapter.adapt(entity) instanceof Enemy);
         }
+    }
+
+    @EventHandler
+    public void onMythicSpawn(MythicMobSpawnEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity living)) return;
+        int tier = event.getMobType().getConfig().getInteger("FOTier", 1);
+        MobTiers.mark(living, tier, (int) Math.round(event.getMobLevel()));
     }
 
     /** Level scaling shared by every amount: +10% per level above 1. */

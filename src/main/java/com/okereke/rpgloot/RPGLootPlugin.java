@@ -4,6 +4,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class RPGLootPlugin extends JavaPlugin {
     private StatusEffects statusEffects;
+    private EncounterDirector director;
 
 
     private ItemRarityService rarityService;
@@ -89,7 +90,10 @@ public class RPGLootPlugin extends JavaPlugin {
                 unclaimed = claims::unclaimed;
             }
             getServer().getPluginManager().registerEvents(new MythicStates(unclaimed), this);
-            getLogger().info("MythicMobs found: fostate mechanic and fo_unclaimed condition available.");
+            director = new EncounterDirector(this, rarityService, unclaimed);
+            getServer().getPluginManager().registerEvents(director, this);
+            director.start();
+            getLogger().info("MythicMobs found: fostate mechanic, fo_unclaimed and fo_hostile conditions, mob tiers and the encounter director available.");
         }
         getServer().getPluginManager().registerEvents(new ProjectileListener(this, rarityService), this);
         getServer().getPluginManager().registerEvents(structureLootListener, this);
@@ -114,9 +118,15 @@ public class RPGLootPlugin extends JavaPlugin {
         getLogger().info("RPGLoot enabled");
     }
 
+    /** The mini-boss director, or null without MythicMobs. */
+    public EncounterDirector getDirector() {
+        return director;
+    }
+
     @Override
     public void onDisable() {
         if (statusEffects != null) statusEffects.shutdown();
+        if (director != null) director.stop();
         // onEnable may have failed mid-way; never NPE during disable/reload.
         if (setListener != null) {
             setListener.cancelAllPending();

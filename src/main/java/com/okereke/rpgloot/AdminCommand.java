@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -508,6 +509,33 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Component.text("RPGLoot config reloaded.", NamedTextColor.GREEN));
             }
 
+            // /rpgloot director status | tick | spawn <player> [mob] | boss <player> [mob]
+            case "director" -> {
+                if (!sender.hasPermission("rpgloot.command.reload")) { noPermission(sender); return true; }
+                EncounterDirector director = ((RPGLootPlugin) plugin).getDirector();
+                if (director == null) {
+                    sender.sendMessage(Component.text("The director needs MythicMobs.", NamedTextColor.RED));
+                    return true;
+                }
+                String action = args.length > 1 ? args[1].toLowerCase() : "status";
+                switch (action) {
+                    case "tick" -> sender.sendMessage(Component.text("Director pass (chance skipped): "
+                            + director.tick(true) + " encounter(s) started.", NamedTextColor.GREEN));
+                    case "spawn", "boss" -> {
+                        Player target = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : (sender instanceof Player self ? self : null);
+                        if (target == null) {
+                            sender.sendMessage(Component.text("Player not found.", NamedTextColor.RED));
+                            return true;
+                        }
+                        String mob = args.length > 3 ? args[3] : null;
+                        boolean ok = action.equals("boss") ? director.spawnBoss(target, mob) : director.force(target, mob);
+                        sender.sendMessage(Component.text(ok ? "Started near " + target.getName() + "."
+                                : "Could not start: unknown mob, no spot or no pool for this world.", ok ? NamedTextColor.GREEN : NamedTextColor.RED));
+                    }
+                    default -> director.status().forEach(sender::sendMessage);
+                }
+            }
+
             // /rpgloot debug chests | /rpgloot debug scan [radius]
             case "debug" -> {
                 if (!sender.hasPermission("rpgloot.command.debug")) { noPermission(sender); return true; }
@@ -594,11 +622,17 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("rpgloot.command.raffles")) subs.add("raffles");
             if (sender.hasPermission("rpgloot.command.reload")) subs.add("event");
             if (sender.hasPermission("rpgloot.command.reload")) subs.add("reload");
+            if (sender.hasPermission("rpgloot.command.reload")) subs.add("director");
             if (sender.hasPermission("rpgloot.command.debug"))  subs.add("debug");
             return filter(subs, args[0]);
         }
 
         String sub = args[0].toLowerCase();
+
+        if (sub.equals("director")) {
+            if (args.length == 2) return filter(List.of("status", "tick", "spawn", "boss"), args[1]);
+            if (args.length == 3) return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[2]);
+        }
 
         if (sub.equals("debug")) {
             if (args.length == 2) return filter(List.of("chests", "scan", "on", "off"), args[1]);

@@ -98,6 +98,12 @@ public final class LootListener implements Listener {
     public void onEntityDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();
 
+        Integer customTier = MobTiers.tier(entity);
+        if (customTier != null) {
+            handleTieredDrop(event, entity, customTier);
+            return;
+        }
+
         if (isBoss(entity)) {
             handleBossDrop(event, entity);
             return;
@@ -257,6 +263,44 @@ public final class LootListener implements Listener {
             case 2  -> ItemPools.TOOLS_T2;
             default -> ItemPools.TOOLS_T1;
         };
+    }
+
+    // ── Friendly Oaks custom mobs (MythicMobs, tiers 1–4) ────────────────
+
+    /** Custom mobs follow mythic-tiers.<tier>; the vanilla rules never apply to them. */
+    private void handleTieredDrop(EntityDeathEvent event, LivingEntity entity, int tier) {
+        if (!(entity.getKiller() instanceof Player killer)) return;
+        if (tier >= 4) bossKilled(killer, entity);
+        if (!killer.hasPermission("rpgloot.drops")) return;
+        if (!plugin.isDropsAllowed(entity.getLocation())) return;
+
+        TierDropRule rule = TierDropRule.from(plugin.getConfig().getConfigurationSection("mythic-tiers"), tier);
+        if (random.nextDouble() > rule.chance()) return;
+        int gear = Math.max(rule.gearTier(), getMobTier(entity));
+        for (int i = 0; i < rule.items(); i++) {
+            Rarity rarity = roller.rollWithRange(rule.min(), rule.max());
+            ItemStack item = rollDropItem(entity, gear, rarity);
+            event.getDrops().add(item);
+            announcer.announce(killer, item, rarity);
+            if (rarity == Rarity.LEGENDARY) playerStats.incrementLegendariesFound(killer);
+        }
+    }
+
+    /** Event boss down: in-game broadcast and the configured console commands (Discord alert). */
+    private void bossKilled(Player killer, LivingEntity boss) {
+        String name = boss.getCustomName() == null ? boss.getType().name() : boss.getCustomName();
+        String plain = org.bukkit.ChatColor.stripColor(name).replaceAll("\\s*Lv\\s*\\d+$", "").trim();
+        String message = plugin.getConfig().getString("event-boss.broadcast",
+                "<#F3C93F>⚔</#F3C93F> <#8FD16A>{player}</#8FD16A> <#E8E2D0>defeated</#E8E2D0> <#E05A4F>{boss}</#E05A4F><#E8E2D0>!</#E8E2D0>");
+        if (message != null && !message.isBlank()) {
+            plugin.getServer().broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                    .deserialize(message.replace("{player}", killer.getName()).replace("{boss}", plain)));
+        }
+        for (String command : plugin.getConfig().getStringList("event-boss.on-kill-commands")) {
+            if (command == null || command.isBlank()) continue;
+            plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(),
+                    command.replace("{player}", killer.getName()).replace("{boss}", plain));
+        }
     }
 
     // ── Mini-boss handling ───────────────────────────────────────────────
