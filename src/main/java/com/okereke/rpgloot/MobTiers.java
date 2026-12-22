@@ -20,6 +20,8 @@ public final class MobTiers {
     public static final NamespacedKey LEVEL = new NamespacedKey("friendlyoaks", "level");
     /** Set on mini-bosses the director placed, so it can track and clean them up. */
     public static final NamespacedKey DIRECTOR = new NamespacedKey("friendlyoaks", "director");
+    /** MythicMobs internal name of the mob, e.g. RotwoodKing (boss raffle key mm-rotwoodking). */
+    public static final NamespacedKey MOB = new NamespacedKey("friendlyoaks", "mob");
 
     public static final int MAX_TIER = 4;
 
@@ -29,6 +31,24 @@ public final class MobTiers {
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
         pdc.set(TIER, PersistentDataType.INTEGER, clampTier(tier));
         pdc.set(LEVEL, PersistentDataType.INTEGER, Math.max(1, level));
+    }
+
+    public static void markType(LivingEntity entity, String mobType) {
+        if (mobType != null && !mobType.isBlank()) {
+            entity.getPersistentDataContainer().set(MOB, PersistentDataType.STRING, mobType);
+        }
+    }
+
+    /** MythicMobs internal name, or null. */
+    public static String type(LivingEntity entity) {
+        PersistentDataContainer pdc = entity.getPersistentDataContainer();
+        return pdc == null ? null : pdc.get(MOB, PersistentDataType.STRING);
+    }
+
+    /** True for tier 4 (event bosses). */
+    public static boolean isEventBoss(LivingEntity entity) {
+        Integer t = tier(entity);
+        return t != null && t >= MAX_TIER;
     }
 
     /** The mob's tier, or null for vanilla mobs. */

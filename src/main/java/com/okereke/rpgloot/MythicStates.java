@@ -73,6 +73,7 @@ public final class MythicStates implements Listener {
         if (!(event.getEntity() instanceof LivingEntity living)) return;
         int tier = event.getMobType().getConfig().getInteger("FOTier", 1);
         MobTiers.mark(living, tier, (int) Math.round(event.getMobLevel()));
+        MobTiers.markType(living, event.getMobType().getInternalName());
     }
 
     /** Level scaling shared by every amount: +10% per level above 1. */

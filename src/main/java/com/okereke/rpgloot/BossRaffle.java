@@ -367,7 +367,8 @@ public final class BossRaffle implements Listener {
             if (target.getWorld().getEnvironment() == org.bukkit.World.Environment.THE_END) fightHelpers.add(attacker.getUniqueId());
             return;
         }
-        if (target instanceof LivingEntity living && plugin.getLootListener().isBoss(living)) {
+        if (target instanceof LivingEntity living
+                && (plugin.getLootListener().isBoss(living) || MobTiers.isEventBoss(living))) {
             helpers.computeIfAbsent(target.getUniqueId(), k -> new HashSet<>()).add(attacker.getUniqueId());
             lastHitters.put(target.getUniqueId(), attacker.getName());
         }

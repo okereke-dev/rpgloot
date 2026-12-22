@@ -267,6 +267,23 @@ boss-raffle:
     message: "<light_purple>🎲 <white><winner></white> won the Dragon's spoils: <item> <gray>(1 of <count> fighters)</gray>"
     commands: []
 
+# Friendly Oaks event bosses (MythicMobs FOTier 4). boss-raffle.mm-<mob> (e.g. mm-rotwoodking)
+# wins over this default. Same options as above, plus: Hero+ prizes become one of the listed
+# artifacts with artifact-chance. Disabled: the killer gets the mythic-tiers.4 drops instead.
+  mythic-boss:
+    enabled: true
+    radius: 48
+    require-damage: true
+    afk-minutes: 5
+    rarity-weights:
+      RARE: 30
+      HERO: 45
+      LEGENDARY: 25
+    artifact-chance: 0.10
+    artifacts: [wardens_maul, witherbane, tidelords_trident, dragonfang_bow]
+    message: "<#F3C93F>🎲</#F3C93F> <#8FD16A><winner></#8FD16A> <#E8E2D0>won the spoils:</#E8E2D0> <item> <#9A8FB5>(1 of <count> fighters)</#9A8FB5>"
+    commands: []
+
 # Events — while an event window is active for its boss, the raffle uses the event's fixed
 # rarity, every participant runs reward-commands once per event ({player} = their name),
 # and everyone also runs bonus-commands if at least bonus-min-players took part.
@@ -407,8 +424,8 @@ director:
   min-active-minutes: 10
   cooldown-minutes-min: 30
   cooldown-minutes-max: 60
-  min-distance: 20
-  max-distance: 40
+  min-distance: 12
+  max-distance: 24
   spacing: 96
   max-active: 3
   idle-despawn-minutes: 5
@@ -420,3 +437,11 @@ director:
     world_nether: [CinderTyrant]
   event-boss: RotwoodKing
   event-boss-min-level: 5
+  # Chance multipliers while an event runs; the highest one applies. An entry runs when the
+  # RPGLoot prep event with the same id is on, or its window contains now: calendar is an
+  # event id in FriendlyOaksCore's events.yml, or give start/end (ISO-8601 with offset).
+  # Example:
+  #   blood-moon:
+  #     multiplier: 2.0
+  #     calendar: blood-moon
+  event-multipliers: {}

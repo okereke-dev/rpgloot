@@ -269,8 +269,17 @@ public final class LootListener implements Listener {
 
     /** Custom mobs follow mythic-tiers.<tier>; the vanilla rules never apply to them. */
     private void handleTieredDrop(EntityDeathEvent event, LivingEntity entity, int tier) {
+        // Event boss with a raffle: one random fighter wins the prize, whoever landed the last hit.
+        if (tier >= MobTiers.MAX_TIER && raffle != null) {
+            String key = eventBossRaffleKey(entity);
+            if (key != null && plugin.isDropsAllowed(entity.getLocation())) {
+                bossKilled(entity.getKiller() != null ? entity.getKiller().getName() : null, entity);
+                raffle.run(entity, key, rarity -> buildEventBossPrize(entity, rarity, key));
+                return;
+            }
+        }
         if (!(entity.getKiller() instanceof Player killer)) return;
-        if (tier >= 4) bossKilled(killer, entity);
+        if (tier >= 4) bossKilled(killer.getName(), entity);
         if (!killer.hasPermission("rpgloot.drops")) return;
         if (!plugin.isDropsAllowed(entity.getLocation())) return;
 
@@ -287,20 +296,56 @@ public final class LootListener implements Listener {
     }
 
     /** Event boss down: in-game broadcast and the configured console commands (Discord alert). */
-    private void bossKilled(Player killer, LivingEntity boss) {
+    private void bossKilled(String killerName, LivingEntity boss) {
+        if (killerName == null) killerName = "The server";
         String name = boss.getCustomName() == null ? boss.getType().name() : boss.getCustomName();
         String plain = org.bukkit.ChatColor.stripColor(name).replaceAll("\\s*Lv\\s*\\d+$", "").trim();
         String message = plugin.getConfig().getString("event-boss.broadcast",
                 "<#F3C93F>⚔</#F3C93F> <#8FD16A>{player}</#8FD16A> <#E8E2D0>defeated</#E8E2D0> <#E05A4F>{boss}</#E05A4F><#E8E2D0>!</#E8E2D0>");
         if (message != null && !message.isBlank()) {
             plugin.getServer().broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                    .deserialize(message.replace("{player}", killer.getName()).replace("{boss}", plain)));
+                    .deserialize(message.replace("{player}", killerName).replace("{boss}", plain)));
         }
         for (String command : plugin.getConfig().getStringList("event-boss.on-kill-commands")) {
             if (command == null || command.isBlank()) continue;
             plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(),
-                    command.replace("{player}", killer.getName()).replace("{boss}", plain));
+                    command.replace("{player}", killerName).replace("{boss}", plain));
         }
+    }
+
+    /**
+     * Raffle config for an event boss: boss-raffle.mm-&lt;mob&gt; (e.g. mm-rotwoodking) if it exists,
+     * else boss-raffle.mythic-boss. Null when neither is enabled (the killer gets the drops).
+     */
+    String eventBossRaffleKey(LivingEntity boss) {
+        String type = MobTiers.type(boss);
+        if (type != null) {
+            String own = "mm-" + type.toLowerCase(java.util.Locale.ROOT);
+            if (plugin.getConfig().isConfigurationSection("boss-raffle." + own)) return raffle.isEnabled(own) ? own : null;
+        }
+        return raffle.isEnabled("mythic-boss") ? "mythic-boss" : null;
+    }
+
+    /** Prize of an event boss raffle: Hero+ may become one of the configured artifacts. */
+    BossRaffle.Prize buildEventBossPrize(LivingEntity boss, Rarity rarity, String key) {
+        org.bukkit.configuration.ConfigurationSection cfg = plugin.getConfig().getConfigurationSection("boss-raffle." + key);
+        if (cfg != null && rarity.ordinal() >= Rarity.HERO.ordinal()
+                && plugin.getConfig().getBoolean("artifact-drops.enabled", true)
+                && random.nextDouble() < cfg.getDouble("artifact-chance", 0.0)) {
+            List<Artifact> pool = new java.util.ArrayList<>();
+            for (String name : cfg.getStringList("artifacts")) {
+                Artifact a = Artifact.fromName(name);
+                if (a != null) pool.add(a);
+            }
+            if (!pool.isEmpty()) {
+                Artifact artifact = pool.get(random.nextInt(pool.size()));
+                ItemStack item = new ItemStack(artifact.getMaterial());
+                rarityService.applyArtifact(item, artifact);
+                return new BossRaffle.Prize(item, Rarity.LEGENDARY, artifact);
+            }
+        }
+        ItemStack item = rollDropItem(boss, 3, rarity);
+        return new BossRaffle.Prize(item, rarity, null);
     }
 
     // ── Mini-boss handling ───────────────────────────────────────────────

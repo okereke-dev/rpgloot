@@ -170,9 +170,10 @@ public final class EncounterDirector implements Listener {
         encounters.values().removeIf(enc -> {
             Entity mob = plugin.getServer().getEntity(enc.mob());
             if (mob == null || mob.isDead() || !mob.isValid()) return true;
+            // An offline player (relog, crash) does not count as far: only the idle timer applies.
             Player p = plugin.getServer().getPlayer(enc.player());
-            boolean far = p == null || !p.getWorld().equals(mob.getWorld())
-                    || p.getLocation().distanceSquared(mob.getLocation()) > leash * leash;
+            boolean far = p != null && (!p.getWorld().equals(mob.getWorld())
+                    || p.getLocation().distanceSquared(mob.getLocation()) > leash * leash);
             boolean ignored = now - Math.max(enc.spawnedAt(), enc.lastHurt()[0]) > idle;
             if (far || ignored) {
                 mob.getWorld().spawnParticle(Particle.LARGE_SMOKE, mob.getLocation().add(0, 1, 0), 30, 0.5, 1, 0.5, 0.02);
@@ -192,6 +193,7 @@ public final class EncounterDirector implements Listener {
             if (check(p) != Check.OK) continue;
             double chance = cfg().getDouble("chance", 0.15);
             if (isNight(p.getWorld())) chance *= cfg().getDouble("night-multiplier", 1.6);
+            chance *= eventMultiplier();
             if (!force && ThreadLocalRandom.current().nextDouble() > chance) continue;
             if (begin(p, null)) spawned++;
         }
@@ -225,6 +227,26 @@ public final class EncounterDirector implements Listener {
         return cfg().getStringList("mobs." + world.getName());
     }
 
+    /**
+     * Highest multiplier among the running entries of director.event-multipliers. An entry is
+     * running when its RPGLoot prep event of the same id is on, or its window (calendar: a Core
+     * events.yml id, or start/end) contains now. E.g. blood-moon: {multiplier: 2.0, calendar: blood-moon}.
+     */
+    double eventMultiplier() {
+        ConfigurationSection events = cfg().getConfigurationSection("event-multipliers");
+        if (events == null) return 1.0;
+        double best = 1.0;
+        for (String id : events.getKeys(false)) {
+            ConfigurationSection ev = events.getConfigurationSection(id);
+            if (ev == null) continue;
+            boolean prep = plugin.getPrepEvents() != null && plugin.getPrepEvents().isActive(id);
+            boolean window = (ev.contains("calendar") || ev.contains("start"))
+                    && EventWindows.current(ev, id, plugin.getLogger()) != null;
+            if (prep || window) best = Math.max(best, ev.getDouble("multiplier", 1.0));
+        }
+        return best;
+    }
+
     static boolean isNight(World world) {
         long t = world.getTime() % 24000L;
         return world.getEnvironment() == World.Environment.NORMAL && t >= 13000 && t <= 23000;
@@ -235,7 +257,7 @@ public final class EncounterDirector implements Listener {
         List<String> pool = pool(p.getWorld());
         String type = mobName != null ? mobName : pool.isEmpty() ? null : pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
         if (type == null || MythicBukkit.inst().getMobManager().getMythicMob(type).isEmpty()) return false;
-        Location at = findSpot(p, cfg().getDouble("min-distance", 20), cfg().getDouble("max-distance", 40));
+        Location at = findSpot(p, cfg().getDouble("min-distance", 12), cfg().getDouble("max-distance", 24));
         if (at == null) return false;
 
         long cd = ThreadLocalRandom.current().nextLong(cfg().getLong("cooldown-minutes-min", 30), cfg().getLong("cooldown-minutes-max", 60) + 1);
@@ -281,7 +303,7 @@ public final class EncounterDirector implements Listener {
         return r == null ? 0 : r.ordinal() + 1;
     }
 
-    /** Ground 20–40 blocks away, behind or beside the player, outside claims. */
+    /** Ground min–max blocks away (12–24 by default), behind or beside the player, outside claims. */
     Location findSpot(Player p, double min, double max) {
         Location base = p.getLocation();
         Vector look = base.getDirection().setY(0);
@@ -319,7 +341,8 @@ public final class EncounterDirector implements Listener {
     public List<Component> status() {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.text("Director: " + (cfg().getBoolean("enabled", false) ? "on" : "off")
-                + " · active " + encounters.size() + "/" + cfg().getInt("max-active", 3)));
+                + " · active " + encounters.size() + "/" + cfg().getInt("max-active", 3)
+                + " · event ×" + eventMultiplier()));
         for (Player p : plugin.getServer().getOnlinePlayers()) {
             long cd = Math.max(0, cooldownUntil.getOrDefault(p.getUniqueId(), 0L) - System.currentTimeMillis()) / 60_000L;
             lines.add(Component.text(" " + p.getName() + ": " + check(p) + " · active "
