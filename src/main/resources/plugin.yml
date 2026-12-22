@@ -1,5 +1,5 @@
 name: RPGLoot
-version: '0.21.0'
+version: '0.21.1'
 main: com.okereke.rpgloot.RPGLootPlugin
 api-version: '26.3'
 author: Okereke
@@ -9,7 +9,7 @@ softdepend: [PlaceholderAPI, WorldGuard, MythicMobs, Lands]
 commands:
   rpgloot:
     description: RPGLoot admin commands
-    usage: /rpgloot <get|getall|getset|getartifact|sets|stats|set|clear|leaderboard|raffles|event|reload|debug>
+    usage: /rpgloot <get|getall|getset|getartifact|give|sets|stats|set|clear|leaderboard|raffles|event|reload|debug>
     permission: rpgloot.command.stats
 
 permissions:
@@ -32,6 +32,7 @@ permissions:
       rpgloot.command.getall: true
       rpgloot.command.getset: true
       rpgloot.command.getartifact: true
+      rpgloot.command.give: true
       rpgloot.command.sets: true
       rpgloot.command.stats: true
       rpgloot.command.set: true
@@ -65,6 +66,10 @@ permissions:
 
   rpgloot.command.getartifact:
     description: Use /rpgloot getartifact to generate a unique Artifact
+    default: op
+
+  rpgloot.command.give:
+    description: Use /rpgloot give <player> <get|getall|getset|getartifact> to generate items for another player (works from the console)
     default: op
 
   rpgloot.command.sets:

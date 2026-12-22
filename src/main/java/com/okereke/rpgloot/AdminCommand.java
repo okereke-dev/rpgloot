@@ -99,16 +99,49 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
 
     // ── Command dispatch ──────────────────────────────────────────────────
 
+    private static final List<String> GIVE_SUBS = List.of("get", "getall", "getset", "getartifact");
+
+    /** Set only while /rpgloot give runs: the item commands deliver to this player. */
+    private Player giveTarget;
+
+    /** Who receives generated items: the give target, else the sender if it is a player. */
+    private Player recipient(CommandSender sender) {
+        if (giveTarget != null) return giveTarget;
+        return sender instanceof Player p ? p : null;
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) { sendHelp(sender); return true; }
 
         switch (args[0].toLowerCase()) {
 
+            // /rpgloot give <player> <get|getall|getset|getartifact> [...]  (works from the console)
+            case "give" -> {
+                if (!sender.hasPermission("rpgloot.command.give")) { noPermission(sender); return true; }
+                if (args.length < 3 || !GIVE_SUBS.contains(args[2].toLowerCase())) {
+                    sender.sendMessage(err("Usage: /rpgloot give <player> <get|getall|getset|getartifact> [...]"));
+                    return true;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) { sender.sendMessage(err("Player not found: " + args[1])); return true; }
+                giveTarget = target;
+                try {
+                    onCommand(sender, command, label, Arrays.copyOfRange(args, 2, args.length));
+                } finally {
+                    giveTarget = null;
+                }
+                if (sender != target) {
+                    target.sendMessage(Component.text("You received RPGLoot items. Check your inventory.", NamedTextColor.GRAY));
+                }
+                return true;
+            }
+
             // /rpgloot get [rarity] [type] [material] [set]
             case "get" -> {
                 if (!sender.hasPermission("rpgloot.command.get")) { noPermission(sender); return true; }
-                if (!(sender instanceof Player player)) { playerOnly(sender); return true; }
+                Player player = recipient(sender);
+                if (player == null) { playerOnly(sender); return true; }
 
                 Rarity rarity    = parseRarity(args.length > 1 ? args[1] : null);
                 String typeArg   = args.length > 2 ? args[2].toLowerCase() : null;
@@ -147,7 +180,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             // /rpgloot getartifact <name>
             case "getartifact" -> {
                 if (!sender.hasPermission("rpgloot.command.getartifact")) { noPermission(sender); return true; }
-                if (!(sender instanceof Player player)) { playerOnly(sender); return true; }
+                Player player = recipient(sender);
+                if (player == null) { playerOnly(sender); return true; }
                 if (args.length < 2) {
                     sender.sendMessage(err("Usage: /rpgloot getartifact <name>"));
                     return true;
@@ -172,7 +206,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             // /rpgloot getall [type]
             case "getall" -> {
                 if (!sender.hasPermission("rpgloot.command.getall")) { noPermission(sender); return true; }
-                if (!(sender instanceof Player player)) { playerOnly(sender); return true; }
+                Player player = recipient(sender);
+                if (player == null) { playerOnly(sender); return true; }
 
                 String typeArg       = args.length > 1 ? args[1].toLowerCase() : null;
                 WeaponType fixedType = typeArg != null ? TYPE_MAP.get(typeArg) : null;
@@ -193,7 +228,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             // /rpgloot getset <set> <rarity> <tier> [pieces]
             case "getset" -> {
                 if (!sender.hasPermission("rpgloot.command.getset")) { noPermission(sender); return true; }
-                if (!(sender instanceof Player player)) { playerOnly(sender); return true; }
+                Player player = recipient(sender);
+                if (player == null) { playerOnly(sender); return true; }
                 if (args.length < 4) {
                     sender.sendMessage(err("Usage: /rpgloot getset <set> <rarity> <tier> [pieces 2-5]"));
                     return true;
@@ -614,6 +650,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("rpgloot.command.getall")) subs.add("getall");
             if (sender.hasPermission("rpgloot.command.getset")) subs.add("getset");
             if (sender.hasPermission("rpgloot.command.getartifact")) subs.add("getartifact");
+            if (sender.hasPermission("rpgloot.command.give")) subs.add("give");
             if (sender.hasPermission("rpgloot.command.sets"))   subs.add("sets");
             if (sender.hasPermission("rpgloot.command.stats"))  subs.add("stats");
             if (sender.hasPermission("rpgloot.command.set"))    subs.add("set");
@@ -625,6 +662,12 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("rpgloot.command.reload")) subs.add("director");
             if (sender.hasPermission("rpgloot.command.debug"))  subs.add("debug");
             return filter(subs, args[0]);
+        }
+
+        if (args[0].equalsIgnoreCase("give") && sender.hasPermission("rpgloot.command.give")) {
+            if (args.length == 2) return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[1]);
+            if (args.length == 3) return filter(GIVE_SUBS, args[2]);
+            return onTabComplete(sender, command, label, Arrays.copyOfRange(args, 2, args.length));
         }
 
         String sub = args[0].toLowerCase();
