@@ -3,6 +3,8 @@ package com.okereke.rpgloot;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class RPGLootPlugin extends JavaPlugin {
+    private StatusEffects statusEffects;
+
 
     private ItemRarityService rarityService;
     private SetTracker setTracker;
@@ -77,7 +79,12 @@ public class RPGLootPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(prepEventManager, this);
         getServer().getPluginManager().registerEvents(lootListener, this);
         getServer().getPluginManager().registerEvents(new MobEquipListener(this, rarityService, lootListener), this);
+        statusEffects = new StatusEffects(this);
         getServer().getPluginManager().registerEvents(new CombatListener(this, rarityService, setTracker), this);
+        if (getServer().getPluginManager().isPluginEnabled("MythicMobs")) {
+            getServer().getPluginManager().registerEvents(new MythicStates(), this);
+            getLogger().info("MythicMobs found: fostate mechanic available.");
+        }
         getServer().getPluginManager().registerEvents(new ProjectileListener(this, rarityService), this);
         getServer().getPluginManager().registerEvents(structureLootListener, this);
         getServer().getPluginManager().registerEvents(craftListener, this);
@@ -103,6 +110,7 @@ public class RPGLootPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (statusEffects != null) statusEffects.shutdown();
         // onEnable may have failed mid-way; never NPE during disable/reload.
         if (setListener != null) {
             setListener.cancelAllPending();

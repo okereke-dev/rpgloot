@@ -40,6 +40,7 @@ public final class ArmorListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerDamaged(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
+        if (StatusEffects.isTicking(player)) return; // state ticks skip dodge, reduction and thorns
 
         ItemStack[] armor = player.getInventory().getArmorContents();
 
@@ -92,6 +93,7 @@ public final class ArmorListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerDamagedByEntity(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
+        if (StatusEffects.isTicking(player)) return; // state ticks skip dodge, reduction and thorns
 
         double totalThornsChance = 0;
         int thornsPieces = 0;

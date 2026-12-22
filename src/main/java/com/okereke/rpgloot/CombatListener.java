@@ -33,12 +33,7 @@ public final class CombatListener implements Listener {
     private final SetTracker setTracker;
     private final Random random = new Random();
 
-    // One active bleed runnable per target entity
-    private final Map<UUID, BukkitRunnable> activeBleeds = new HashMap<>();
 
-    // Entities currently receiving a bleed tick — skip these in the event handler
-    // to prevent bleed damage from re-triggering stats
-    private static final Set<UUID> bleedTargets = ConcurrentHashMap.newKeySet();
 
     public CombatListener(RPGLootPlugin plugin, ItemRarityService rarityService, SetTracker setTracker) {
         this.plugin = plugin;
@@ -52,7 +47,7 @@ public final class CombatListener implements Listener {
         if (!(event.getEntity() instanceof LivingEntity target)) return;
 
         // Ignore damage that originates from a bleed tick
-        if (bleedTargets.contains(target.getUniqueId())) return;
+        if (StatusEffects.isTicking(target)) return;
 
         ItemStack weapon = player.getInventory().getItemInMainHand();
         List<RolledStat> stats = rarityService.getBonusStats(weapon);
@@ -94,50 +89,10 @@ public final class CombatListener implements Listener {
                             rolled.value() + setTracker.getSetBonus(player, BonusStat.BLEEDING), MAX_BLEED_PCT);
                     if (random.nextDouble() * 100.0 > bleedPct) break;
 
-                    // Cancel any existing bleed on this target
-                    BukkitRunnable existing = activeBleeds.remove(target.getUniqueId());
-                    if (existing != null) existing.cancel();
-
                     // Damage per tick = weapon base damage × rarity factor (predictable, not hit-dependent)
                     Rarity rarity = rarityService.getRarity(weapon);
-                    double baseDmg = VanillaStats.baseDamage(weapon.getType());
-                    double tickDamage = baseDmg * bleedTickFactor(rarity);
-                    int duration = bleedDuration(rarity);
-
-                    BukkitRunnable bleed = new BukkitRunnable() {
-                        int remaining = duration;
-
-                        public void run() {
-                            if (!target.isValid() || target.isDead() || remaining-- <= 0) {
-                                target.removePotionEffect(PotionEffectType.SLOWNESS);
-                                activeBleeds.remove(target.getUniqueId());
-                                cancel();
-                                return;
-                            }
-                            // Save velocity — target.damage() applies knockback, we don't want that on bleed ticks
-                            org.bukkit.util.Vector savedVelocity = target.getVelocity().clone();
-                            bleedTargets.add(target.getUniqueId());
-                            // If attacker disconnected, apply damage without attribution to avoid Player reference issues
-                            if (player.isOnline()) {
-                                target.damage(tickDamage, player);
-                            } else {
-                                target.damage(tickDamage);
-                            }
-                            bleedTargets.remove(target.getUniqueId());
-                            target.setVelocity(savedVelocity);
-
-                            // Reapply Slowness I so it stays active exactly as long as the bleed
-                            target.addPotionEffect(new PotionEffect(
-                                    PotionEffectType.SLOWNESS, 25, 0, true, false, false));
-
-                            ParticleEffects.bleedTick(target);
-                            DamageNumbers.show(plugin,
-                                    target.getLocation().add(0, target.getHeight() + 0.3, 0),
-                                    tickDamage, DamageNumbers.Type.BLEED);
-                        }
-                    };
-                    activeBleeds.put(target.getUniqueId(), bleed);
-                    bleed.runTaskTimer(plugin, 20L, 20L);
+                    double tickDamage = VanillaStats.baseDamage(weapon.getType()) * bleedTickFactor(rarity);
+                    StatusEffects.get().bleed(target, player, tickDamage, bleedDuration(rarity));
                 }
                 case RIPTIDE_SPEED -> {
                     if (player.isInWater() || player.isInRain()) {
