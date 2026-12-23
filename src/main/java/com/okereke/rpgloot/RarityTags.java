@@ -33,6 +33,9 @@ public final class RarityTags {
     private static final Map<Rarity, String> GLYPHS = new EnumMap<>(Rarity.class);
     private static String artifactGlyph;
     private static TextColor artifactColor = DEFAULT_ARTIFACT_COLOR;
+    private static final Key DEFAULT_FONT = Key.key("minecraft", "default");
+    private static final Map<WeaponType.Category, String> TYPE_GLYPHS = new EnumMap<>(WeaponType.Category.class);
+    private static Key typeFont;
 
     private RarityTags() {}
 
@@ -40,6 +43,9 @@ public final class RarityTags {
     public static void reload(FileConfiguration config, Logger log) {
         ConfigurationSection sec = config.getConfigurationSection("rarity-tags");
         GLYPHS.clear();
+        TYPE_GLYPHS.clear();
+        typeFont = null;
+        readTypeTags(config.getConfigurationSection("item-type-tags"), log);
         artifactGlyph = null;
         font = null;
         enabled = false;
@@ -89,6 +95,60 @@ public final class RarityTags {
             }
         }
         enabled = true;
+    }
+
+    /** {@code item-type-tags}: a second badge after the rarity (WEAPON, ARMOR, TOOL). Off by default. */
+    private static void readTypeTags(ConfigurationSection sec, Logger log) {
+        if (sec == null || !sec.getBoolean("enabled", false)) return;
+        String fontRaw = sec.getString("font", "");
+        try {
+            typeFont = Key.key(fontRaw);
+        } catch (Exception e) {
+            log.warning("Invalid item-type-tags.font '" + fontRaw + "' — item type tags disabled.");
+            return;
+        }
+        ConfigurationSection glyphs = sec.getConfigurationSection("glyphs");
+        if (glyphs == null) return;
+        for (String k : glyphs.getKeys(false)) {
+            String g = glyphs.getString(k);
+            if (g == null || g.isEmpty()) continue;
+            try {
+                TYPE_GLYPHS.put(WeaponType.Category.valueOf(k.toUpperCase(Locale.ROOT)), g);
+            } catch (IllegalArgumentException e) {
+                log.warning("Unknown item type '" + k + "' in item-type-tags.glyphs (use weapon, armor, tool)");
+            }
+        }
+    }
+
+    /** The type badge for a category, or null when type tags are off or no glyph is set. */
+    public static Component typeBadge(WeaponType.Category category) {
+        String g = category == null || typeFont == null ? null : TYPE_GLYPHS.get(category);
+        return g == null ? null : Component.text(g, NamedTextColor.WHITE).font(typeFont).decoration(TextDecoration.ITALIC, false);
+    }
+
+    /** The category an RPGLoot item is shown as: the rolled type (axes rolled as tools are TOOL), else by material. */
+    public static WeaponType.Category categoryOf(org.bukkit.inventory.ItemStack item) {
+        if (item == null) return null;
+        if (item.hasItemMeta() && "AXE_TOOL".equals(item.getItemMeta().getPersistentDataContainer()
+                .get(Keys.ITEM_CATEGORY, org.bukkit.persistence.PersistentDataType.STRING))) {
+            return WeaponType.Category.TOOL;
+        }
+        WeaponType t = WeaponType.of(item.getType());
+        return t == null ? null : t.getCategory();
+    }
+
+    /** Rarity line followed by the type badge, when there is one. */
+    public static Component withType(Component rarityLine, WeaponType.Category category) {
+        Component t = typeBadge(category);
+        return t == null ? rarityLine : rarityLine.append(Component.text(" ").font(DEFAULT_FONT)).append(t);
+    }
+
+    public static Component loreLine(Rarity rarity, WeaponType.Category category) {
+        return withType(loreLine(rarity), category);
+    }
+
+    public static Component artifactLoreLine(WeaponType.Category category) {
+        return withType(artifactLoreLine(), category);
     }
 
     private static TextColor parseColor(String raw, Logger log, String path) {
@@ -144,6 +204,11 @@ public final class RarityTags {
     public static boolean isRarityLine(Component line) {
         if (line == null) return false;
         String plain = PlainTextComponentSerializer.plainText().serialize(line);
+        // A type badge after the rarity: «<rarity> <type glyph>».
+        int n = plain.length();
+        if (n >= 3 && plain.charAt(n - 2) == ' ' && plain.charAt(n - 1) >= '\uE000' && plain.charAt(n - 1) <= '\uF8FF') {
+            plain = plain.substring(0, n - 2);
+        }
         if (knownLineTexts().contains(plain)) return true;
         // A lone private-use glyph = a badge from an earlier glyph setting.
         return plain.length() == 1 && plain.charAt(0) >= '\uE000' && plain.charAt(0) <= '\uF8FF';

@@ -72,6 +72,18 @@ rarity-tags:
   # Only the rarity line and name/set colors change — stats are never touched.
   update-existing-items: true
 
+# Item type tags: a second badge after the rarity line saying what the item is (WEAPON, ARMOR, TOOL).
+# Bows, crossbows and tridents count as weapons; axes rolled as tools as TOOL. Same pack font idea
+# as rarity-tags; existing items get it through update-existing-items. Chat and announcements keep
+# the rarity only. Reload with /rpgloot reload.
+item-type-tags:
+  enabled: false
+  font: "minecraft:default"
+  glyphs:
+    weapon: ""
+    armor: ""
+    tool: ""
+
 # Drop chance per rarity (%) — must add up to 100
 rarity-weights:
   common: 50

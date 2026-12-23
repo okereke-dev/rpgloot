@@ -129,7 +129,7 @@ public final class ItemRarityService {
         meta.displayName(Component.text(itemName, rarity.getColor()).decoration(TextDecoration.ITALIC, false));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(RarityTags.loreLine(rarity));
+        lore.add(RarityTags.loreLine(rarity, type.getCategory()));
         lore.add(Component.empty());
 
         if (type.isWeapon()) {
@@ -222,7 +222,8 @@ public final class ItemRarityService {
                 .decoration(TextDecoration.ITALIC, false));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(RarityTags.artifactLoreLine());
+        WeaponType artifactType = WeaponType.of(mat);
+        lore.add(RarityTags.artifactLoreLine(artifactType == null ? null : artifactType.getCategory()));
         lore.add(Component.empty());
         for (String line : artifact.getFlavorText()) {
             lore.add(Component.text(line, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, true));

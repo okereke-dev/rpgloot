@@ -94,7 +94,8 @@ public final class ItemStyleUpdater implements Listener {
         List<Component> lore = meta.lore();
         if (lore != null && !lore.isEmpty()) {
             List<Component> updated = new ArrayList<>(lore);
-            Component expected = artifact ? RarityTags.artifactLoreLine() : RarityTags.loreLine(rarity);
+            WeaponType.Category category = RarityTags.categoryOf(item);
+            Component expected = artifact ? RarityTags.artifactLoreLine(category) : RarityTags.loreLine(rarity, category);
             if (RarityTags.isRarityLine(updated.get(0)) && !sameLook(updated.get(0), expected)) {
                 updated.set(0, expected);
                 changed = true;
