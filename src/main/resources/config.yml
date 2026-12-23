@@ -83,6 +83,12 @@ item-type-tags:
     weapon: ""
     armor: ""
     tool: ""
+  # Optional joined look: the rarity ends in a diagonal and the type starts in one, glued with
+  # «joint» (a negative space of the default font). Needs both glyphs; otherwise side by side.
+  joined:
+    joint: ""
+    rarity: {}
+    type: {}
 
 # Drop chance per rarity (%) — must add up to 100
 rarity-weights:

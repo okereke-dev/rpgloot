@@ -36,6 +36,10 @@ public final class RarityTags {
     private static final Key DEFAULT_FONT = Key.key("minecraft", "default");
     private static final Map<WeaponType.Category, String> TYPE_GLYPHS = new EnumMap<>(WeaponType.Category.class);
     private static Key typeFont;
+    /** Joined look: rarity ending in «/», a negative space, type starting in «/» (empty = side by side). */
+    private static final Map<String, String> JOIN_RARITY = new java.util.HashMap<>();
+    private static final Map<WeaponType.Category, String> JOIN_TYPE = new EnumMap<>(WeaponType.Category.class);
+    private static String joint;
 
     private RarityTags() {}
 
@@ -44,6 +48,9 @@ public final class RarityTags {
         ConfigurationSection sec = config.getConfigurationSection("rarity-tags");
         GLYPHS.clear();
         TYPE_GLYPHS.clear();
+        JOIN_RARITY.clear();
+        JOIN_TYPE.clear();
+        joint = null;
         typeFont = null;
         readTypeTags(config.getConfigurationSection("item-type-tags"), log);
         artifactGlyph = null;
@@ -107,17 +114,43 @@ public final class RarityTags {
             log.warning("Invalid item-type-tags.font '" + fontRaw + "' — item type tags disabled.");
             return;
         }
-        ConfigurationSection glyphs = sec.getConfigurationSection("glyphs");
-        if (glyphs == null) return;
-        for (String k : glyphs.getKeys(false)) {
-            String g = glyphs.getString(k);
-            if (g == null || g.isEmpty()) continue;
-            try {
-                TYPE_GLYPHS.put(WeaponType.Category.valueOf(k.toUpperCase(Locale.ROOT)), g);
-            } catch (IllegalArgumentException e) {
-                log.warning("Unknown item type '" + k + "' in item-type-tags.glyphs (use weapon, armor, tool)");
+        readTypes(sec.getConfigurationSection("glyphs"), TYPE_GLYPHS, log, "glyphs");
+        ConfigurationSection joined = sec.getConfigurationSection("joined");
+        if (joined != null && !joined.getString("joint", "").isEmpty()) {
+            joint = joined.getString("joint");
+            readTypes(joined.getConfigurationSection("type"), JOIN_TYPE, log, "joined.type");
+            ConfigurationSection r = joined.getConfigurationSection("rarity");
+            if (r != null) {
+                for (String k : r.getKeys(false)) {
+                    String g = r.getString(k);
+                    if (g != null && !g.isEmpty()) JOIN_RARITY.put(k.toLowerCase(Locale.ROOT), g);
+                }
             }
         }
+    }
+
+    private static void readTypes(ConfigurationSection s, Map<WeaponType.Category, String> into, Logger log, String path) {
+        if (s == null) return;
+        for (String k : s.getKeys(false)) {
+            String g = s.getString(k);
+            if (g == null || g.isEmpty()) continue;
+            try {
+                into.put(WeaponType.Category.valueOf(k.toUpperCase(Locale.ROOT)), g);
+            } catch (IllegalArgumentException e) {
+                log.warning("Unknown item type '" + k + "' in item-type-tags." + path + " (use weapon, armor, tool)");
+            }
+        }
+    }
+
+    /** «/»-joined rarity and type badges, or null when either joined glyph is missing. */
+    private static Component joined(String rarityKey, WeaponType.Category category) {
+        if (typeFont == null || joint == null || category == null) return null;
+        String r = JOIN_RARITY.get(rarityKey);
+        String t = JOIN_TYPE.get(category);
+        if (r == null || t == null) return null;
+        return Component.text(r, NamedTextColor.WHITE).font(typeFont).decoration(TextDecoration.ITALIC, false)
+                .append(Component.text(joint).font(DEFAULT_FONT))
+                .append(Component.text(t).font(typeFont));
     }
 
     /** The type badge for a category, or null when type tags are off or no glyph is set. */
@@ -144,11 +177,13 @@ public final class RarityTags {
     }
 
     public static Component loreLine(Rarity rarity, WeaponType.Category category) {
-        return withType(loreLine(rarity), category);
+        Component j = enabled ? joined(rarity.name().toLowerCase(Locale.ROOT), category) : null;
+        return j != null ? j : withType(loreLine(rarity), category);
     }
 
     public static Component artifactLoreLine(WeaponType.Category category) {
-        return withType(artifactLoreLine(), category);
+        Component j = enabled ? joined("artifact", category) : null;
+        return j != null ? j : withType(artifactLoreLine(), category);
     }
 
     private static TextColor parseColor(String raw, Logger log, String path) {
@@ -206,12 +241,17 @@ public final class RarityTags {
         String plain = PlainTextComponentSerializer.plainText().serialize(line);
         // A type badge after the rarity: «<rarity> <type glyph>».
         int n = plain.length();
-        if (n >= 3 && plain.charAt(n - 2) == ' ' && plain.charAt(n - 1) >= '\uE000' && plain.charAt(n - 1) <= '\uF8FF') {
+        // Or joined: «<rarity> <negative space> <type>», all private-use glyphs.
+        if (n >= 3 && pua(plain.charAt(n - 1)) && (plain.charAt(n - 2) == ' ' || pua(plain.charAt(n - 2)))) {
             plain = plain.substring(0, n - 2);
         }
         if (knownLineTexts().contains(plain)) return true;
         // A lone private-use glyph = a badge from an earlier glyph setting.
         return plain.length() == 1 && plain.charAt(0) >= '\uE000' && plain.charAt(0) <= '\uF8FF';
+    }
+
+    private static boolean pua(char c) {
+        return c >= '\uE000' && c <= '\uF8FF';
     }
 
     private static Set<String> knownLineTexts() {

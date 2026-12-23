@@ -37,6 +37,27 @@ class ItemTypeTagsTest {
     }
 
     @Test
+    void joinedLookGluesRarityAndType() {
+        load(true);
+        var y = new YamlConfiguration();
+        y.set("rarity-tags.enabled", true);
+        y.set("rarity-tags.font", "friendlyoaks:loot_rarity");
+        y.set("rarity-tags.glyphs.legendary", "\uf3bc");
+        y.set("item-type-tags.enabled", true);
+        y.set("item-type-tags.font", "friendlyoaks:loot_rarity");
+        y.set("item-type-tags.glyphs.armor", "\uf3d1");
+        y.set("item-type-tags.joined.joint", "\uf802");
+        y.set("item-type-tags.joined.rarity.legendary", "\uf3db");
+        y.set("item-type-tags.joined.type.armor", "\uf3de");
+        RarityTags.reload(y, Logger.getLogger("test"));
+        Component line = RarityTags.loreLine(Rarity.LEGENDARY, WeaponType.Category.ARMOR);
+        assertEquals("\uf3db\uf802\uf3de", PLAIN.serialize(line));
+        assertTrue(RarityTags.isRarityLine(line));
+        // No joined glyph for this rarity: side by side as before.
+        assertEquals("Rare", PLAIN.serialize(RarityTags.loreLine(Rarity.RARE, null)));
+    }
+
+    @Test
     void offByDefaultLeavesTheRarityAlone() {
         load(false);
         assertNull(RarityTags.typeBadge(WeaponType.Category.TOOL));
